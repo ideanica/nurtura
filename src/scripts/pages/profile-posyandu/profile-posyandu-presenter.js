@@ -25,7 +25,7 @@ const ProfilePosyanduPresenter = {
 
     try {
       const result = await getProfile(token);
-
+      // getProfile returns null when no profile exists yet (HTTP 200 with data:null)
       if (result) {
         localStorage.removeItem("pending_posyandu_name");
         this._view.renderProfile(result);
@@ -33,6 +33,7 @@ const ProfilePosyanduPresenter = {
         this._renderCreateFormWithPendingName();
       }
     } catch (error) {
+      // Genuine network/server error — show create form as fallback
       console.error("❌ Error mengambil profile:", error.message);
       this._renderCreateFormWithPendingName();
     }

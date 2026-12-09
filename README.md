@@ -91,3 +91,38 @@ Request ke `/` ditulis ulang ke `/index.html`, sehingga halaman SPA disajikan da
 5. Deploy ulang, lalu periksa endpoint `/api/health`. Respons yang benar adalah JSON dengan `status: "ok"`.
 
 Jangan memasukkan `PORT` di Vercel; platform mengatur port fungsi secara otomatis. File `.env`, dataset training, notebook, dan model `.h5` sudah dikecualikan dari upload deployment. File runtime `public/ml-model/model/model.json` dan `group1-shard1of1.bin` harus tetap ikut deployment.
+
+## Peran (RBAC) & organisasi
+
+Role minimum yang didukung: `superadmin`, `admin_puskesmas`, `bidan`, `kader`, `viewer`.
+Role disimpan pada tabel `admin` (`role`, `puskesmas_id`, `posyandu_id`) dan disertakan dalam JWT.
+Registrasi publik membuat akun dengan role `kader`. Akun baru hanya melihat data miliknya (isolasi per `user_id`).
+
+Struktur organisasi: `puskesmas` → `posyandu` → `user`. Anak dapat diikat ke `posyandu_id`/`puskesmas_id` (opsional).
+
+## Status gizi standar vs ML
+
+- Status gizi resmi dihitung dari z-score (HAZ TB/U) dan disimpan pada `riwayat_pemeriksaan.status_gizi` serta `status_anak.label`.
+- Kategori standar: `Normal`, `Stunted`, `Severely Stunted`.
+- Hasil model ML disimpan terpisah (`ml_predicted_class`, `ml_label`) sebagai saran tambahan dan tidak menimpa status resmi.
+- UI/API/laporan menggunakan terminologi standar di atas.
+
+## Migrasi
+
+Jalankan `npm run migrate` (sekali) terhadap database target. Migrasi bersifat idempotent (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`) dan menambah tabel: `puskesmas`, `posyandu`, `vaccines`, `child_immunizations`, `schedules`, `audit_log`, serta kolom role/z-score pada tabel lama.
+
+## Alur kader (ringkas)
+1. Login → daftar anak (identitas).
+2. Input pemeriksaan (antropometri) → sistem menghitung status gizi standar + (opsional) saran ML.
+3. Lihat riwayat pertumbuhan & status imunisasi pada detail anak.
+4. Buat jadwal kegiatan (hari Posyandu/imunisasi) → catat pemberian imunisasi & kehadiran.
+5. Dashboard ringkasan status gizi + imunisasi terlambat + kegiatan mendatang; export laporan CSV.
+
+## Endpoint baru (ringkas)
+- `GET /api/vaccines`
+- `GET /api/immunization/:anak_id`, `POST /api/immunization`, `PUT /api/immunization/:id`
+- `GET /api/immunization/overdue`, `GET /api/immunization/summary`
+- `GET/POST/PUT/DELETE /api/schedules`
+- `GET /api/report/pemeriksaan?from=&to=&status=&format=csv`
+- `GET /api/dashboard/summary`
+

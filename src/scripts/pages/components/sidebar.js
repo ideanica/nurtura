@@ -26,6 +26,8 @@ const Sidebar = {
         <ul class="nav-links">
           ${item("#/dashboard", "Dashboard", "dashboard")}
           ${item("#/anak", "Data Anak", "children")}
+          ${item("#/jadwal", "Jadwal Kegiatan", "report")}
+          ${item("#/imunisasi", "Imunisasi", "children")}
           ${item("#/report", "Laporan", "report")}
           <li class="nav-divider" aria-hidden="true"></li>
           ${item("#/profile-posyandu", "Profil Posyandu", "profile")}

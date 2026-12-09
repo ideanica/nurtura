@@ -1,4 +1,5 @@
 const pool = require('../config/database');
+const { calculateAgeMonths, calculateHaz, classifyNutrition } = require('../utils/nutrition');
 let tf = null;
 let model = null;
 let modelPromise = null;
@@ -66,38 +67,6 @@ const loadModel = async () => {
   return modelPromise;
 };
 
-const normalizeDate = (value) => {
-  if (!value) return null;
-
-  if (value instanceof Date) {
-    if (Number.isNaN(value.getTime())) return null;
-    return new Date(value.getFullYear(), value.getMonth(), value.getDate());
-  }
-
-  const raw = String(value).trim();
-  if (!raw) return null;
-
-  const isoDateMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (isoDateMatch) {
-    const [, year, month, day] = isoDateMatch;
-    const parsed = new Date(Number(year), Number(month) - 1, Number(day));
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
-  }
-
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return null;
-  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
-};
-
-const calculateAgeMonths = (birthDateValue, examinationDateValue) => {
-  const birth = normalizeDate(birthDateValue);
-  const exam = normalizeDate(examinationDateValue);
-  if (!birth || !exam || exam < birth) return null;
-
-  let months = (exam.getFullYear() - birth.getFullYear()) * 12 + exam.getMonth() - birth.getMonth();
-  if (exam.getDate() < birth.getDate()) months -= 1;
-  return Math.max(0, months);
-};
 
 const predictData = async (req, res) => {
   const userId = req.user.userId;
@@ -135,7 +104,6 @@ const predictData = async (req, res) => {
     const calculatedAge = calculateAgeMonths(child.tanggal_lahir, tanggal_pemeriksaan);
     const fallbackAge = legacyAge == null || legacyAge === '' ? null : Number(legacyAge);
     const ageMonths = calculatedAge ?? fallbackAge;
-
     if (!Number.isFinite(ageMonths) || ageMonths < 0) {
       return res.status(400).json({
         message: 'Umur anak tidak dapat dihitung. Periksa tanggal lahir dan tanggal pemeriksaan anak.',
@@ -163,6 +131,9 @@ const predictData = async (req, res) => {
     client = await pool.connect();
     await client.query('BEGIN');
 
+    const haz = calculateHaz(ageMonths, child.jenis_kelamin, height);
+    const statusGizi = classifyNutrition(haz);
+
     const historyResult = await client.query(`
       INSERT INTO riwayat_pemeriksaan (
         anak_id,
@@ -173,9 +144,13 @@ const predictData = async (req, res) => {
         status,
         predicted_class,
         lingkar_kepala,
-        catatan
+        catatan,
+        haz,
+        status_gizi,
+        ml_predicted_class,
+        ml_label
       )
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
       RETURNING *
     `, [
       anak_id,
@@ -183,10 +158,14 @@ const predictData = async (req, res) => {
       height,
       weight,
       ageMonths,
-      predictedLabel,
-      predictedClass,
+      statusGizi,
+      null,
       lingkar_kepala === '' || lingkar_kepala == null ? null : Number(lingkar_kepala),
       catatan ? String(catatan).trim() : null,
+      haz,
+      statusGizi,
+      predictedClass,
+      predictedLabel,
     ]);
 
     await client.query(`
@@ -199,7 +178,7 @@ const predictData = async (req, res) => {
           last_checkup_at = $6,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $7 AND user_id = $8
-    `, [ageMonths, height, weight, predictedClass, predictedLabel, tanggal_pemeriksaan, anak_id, userId]);
+    `, [ageMonths, height, weight, predictedClass, statusGizi, tanggal_pemeriksaan, anak_id, userId]);
 
     await client.query('COMMIT');
 

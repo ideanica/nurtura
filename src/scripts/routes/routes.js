@@ -8,6 +8,8 @@ import DetailAnakPage from "../pages/detail/detail-anak-page.js";
 import ReportPage from "../pages/report/report-page.js"; // ✅ Tambahkan ini
 import RiwayatPage from "../pages/riwayat-pemeriksaan-anak/RiwayatPage.js";
 import ProfilePosyanduPage from "../pages/profile-posyandu/profile-posyandu-page.js";
+import SchedulePage from "../pages/schedule/schedule-page.js";
+import ImmunizationPage from "../pages/immunization/immunization-page.js";
 import WelcomePage from "../pages/welcome/welcome-page.js";
 import CreateProfilePosyanduPage from "../pages/profile-posyandu/create-profile-posyandu-page.js";
 
@@ -22,6 +24,8 @@ const routes = {
   "/detail-anak": DetailAnakPage,
   "/riwayat": RiwayatPage, // ✅ Tambahkan ini
   "/profile-posyandu": ProfilePosyanduPage,
+  "/jadwal": SchedulePage,
+  "/imunisasi": ImmunizationPage,
   "/welcome": WelcomePage,
   "/buat-profile": CreateProfilePosyanduPage, // ✅ Tambahkan ini
 };

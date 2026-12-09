@@ -27,7 +27,8 @@ const DetailAnakPage = {
     const container = document.getElementById("detailContainer");
 
     if (!anakId) {
-      container.innerHTML = `<div class="detail-state"><strong>Data anak belum dipilih</strong><p>Pilih anak melalui menu Data Anak di sidebar untuk melihat detailnya.</p></div>`;
+      container.innerHTML = `<div class="detail-state"><strong>Data anak belum dipilih</strong><p>Kembali ke daftar anak lalu pilih data yang ingin dilihat.</p><button class="btn-back" id="backButton">Kembali ke Data Anak</button></div>`;
+      document.getElementById("backButton")?.addEventListener("click", () => { window.location.hash = "/anak"; });
       return;
     }
 
@@ -40,7 +41,8 @@ const DetailAnakPage = {
       this._renderDetail(container, child, history, latest);
       this._bindActions({ token, anakId, child });
     } catch (error) {
-      container.innerHTML = `<div class="detail-state error-state"><strong>Data gagal dimuat</strong><p>${esc(error.message || "Terjadi kesalahan saat mengambil data anak.")}</p><div><button class="btn-warning" id="retryButton">Coba lagi</button></div></div>`;
+      container.innerHTML = `<div class="detail-state error-state"><strong>Data gagal dimuat</strong><p>${esc(error.message || "Terjadi kesalahan saat mengambil data anak.")}</p><div><button class="btn-back" id="backButton">Kembali</button><button class="btn-warning" id="retryButton">Coba lagi</button></div></div>`;
+      document.getElementById("backButton")?.addEventListener("click", () => { window.location.hash = "/anak"; });
       document.getElementById("retryButton")?.addEventListener("click", () => this.afterRender());
     }
   },
@@ -70,6 +72,7 @@ const DetailAnakPage = {
         <div class="detail-top-actions">
           <span class="status ${statusClass(currentStatus)}">${esc(currentStatus)}</span>
           <button id="editIdentityButton" class="btn-secondary" type="button">Edit Identitas</button>
+          <button id="addCheckupButton" class="btn-primary" type="button">+ Tambah Pemeriksaan</button>
         </div>
       </div>
 
@@ -100,14 +103,7 @@ const DetailAnakPage = {
       </section>
 
       <section class="history-section">
-        <div class="section-heading-row">
-          <div>
-            <span class="eyebrow">Riwayat anak</span>
-            <h2>Riwayat pemeriksaan</h2>
-            <small>${history.length} pemeriksaan tersimpan</small>
-          </div>
-          <button id="addCheckupButton" class="btn-primary" type="button">+ Tambah Pemeriksaan</button>
-        </div>
+        <div class="section-heading-row"><div><span class="eyebrow">Riwayat anak</span><h2>Riwayat pemeriksaan</h2></div><small>${history.length} pemeriksaan tersimpan</small></div>
         <div class="history-table-wrap">
           <table class="history-table">
             <thead><tr><th>Tanggal</th><th>Umur</th><th>Tinggi</th><th>Berat</th><th>Lingkar kepala</th><th>Status</th><th>Catatan</th></tr></thead>
@@ -116,14 +112,30 @@ const DetailAnakPage = {
         </div>
       </section>
 
+      <div class="detail-actions"><button id="backButton" class="btn-back" type="button">← Kembali ke Data Anak</button><button id="hapusButton" class="btn-hapus" type="button">Hapus Anak</button></div>
+
       ${this._identityDialog(child)}
-      ${this._checkupDialog(child)}`;
+      ${this._checkupDialog(child)}
+      <dialog id="deleteDialog" class="confirm-dialog" aria-labelledby="deleteTitle"><div class="confirm-dialog-body"><span class="confirm-icon" aria-hidden="true">!</span><div><h2 id="deleteTitle">Hapus data ${esc(child.nama)}?</h2><p>Identitas anak dan seluruh riwayat pemeriksaannya akan ikut terhapus dan tidak dapat dikembalikan.</p><p id="deleteMessage" class="dialog-message" role="alert" aria-live="polite"></p></div></div><div class="confirm-dialog-actions"><button id="cancelDelete" class="btn-back" type="button">Batal</button><button id="confirmDelete" class="btn-hapus" type="button">Ya, hapus anak</button></div></dialog>`;
   },
 
   _identityDialog(child) {
+    const esc = (v = "") => String(v ?? "").replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
+    const photoSrc = child.foto_url?.trim() ? esc(child.foto_url) : "/images/profile-posyandu.jpg";
     return `<dialog id="identityDialog" class="editor-dialog">
       <form id="identityForm" class="dialog-form">
         <div class="dialog-heading"><div><span class="eyebrow">Data tetap</span><h2>Edit Identitas Anak</h2><p>Perubahan di sini tidak mengubah riwayat pemeriksaan.</p></div><button type="button" class="dialog-x" id="closeIdentityDialog" aria-label="Tutup">×</button></div>
+
+        <div class="identity-photo-row">
+          <img id="identityPhotoPreview" src="${photoSrc}" alt="Foto anak" class="identity-photo-thumb" onerror="this.src='/images/profile-posyandu.jpg'" />
+          <div>
+            <label for="identityFotoFile" class="identity-photo-label">Ganti foto</label>
+            <input type="file" id="identityFotoFile" accept="image/png,image/jpeg,image/webp" class="sr-only-file" />
+            <p id="identityUploadStatus" class="field-status">JPG, PNG, atau WebP · maks. 2 MB</p>
+          </div>
+          <input type="hidden" id="identityFotoUrl" value="${esc(child.foto_url || "")}" />
+        </div>
+
         <div class="dialog-grid">
           <label class="dialog-field dialog-wide"><span>Nama lengkap *</span><input name="nama" value="${esc(child.nama || "")}" required /></label>
           <label class="dialog-field"><span>Nomor identitas *</span><input name="nomor_identitas" value="${esc(child.nomor_identitas || "")}" required /></label>
@@ -183,6 +195,7 @@ const DetailAnakPage = {
     const identityBirth = document.querySelector('#identityForm input[name="tanggal_lahir"]');
     if (identityBirth) identityBirth.max = today;
 
+    document.getElementById("backButton")?.addEventListener("click", () => { window.location.hash = "/anak"; });
     document.getElementById("editIdentityButton")?.addEventListener("click", () => openDialog("identityDialog"));
     document.getElementById("addCheckupButton")?.addEventListener("click", () => openDialog("checkupDialog"));
     document.getElementById("addCheckupEmptyButton")?.addEventListener("click", () => openDialog("checkupDialog"));
@@ -191,12 +204,61 @@ const DetailAnakPage = {
     document.getElementById("closeCheckupDialog")?.addEventListener("click", () => closeDialog("checkupDialog"));
     document.getElementById("cancelCheckup")?.addEventListener("click", () => closeDialog("checkupDialog"));
 
+    // Photo upload in identity dialog
+    const identityFotoFile = document.getElementById("identityFotoFile");
+    const identityFotoUrl = document.getElementById("identityFotoUrl");
+    const identityPhotoPreview = document.getElementById("identityPhotoPreview");
+    const identityUploadStatus = document.getElementById("identityUploadStatus");
+    const saveIdentityBtn = document.getElementById("saveIdentity");
+    if (identityFotoFile) {
+      identityFotoFile.addEventListener("change", async () => {
+        const file = identityFotoFile.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024) {
+          identityFotoFile.value = "";
+          identityUploadStatus.className = "field-status is-error";
+          identityUploadStatus.textContent = "Gunakan gambar maksimal 2 MB.";
+          return;
+        }
+        const local = URL.createObjectURL(file);
+        identityPhotoPreview.src = local;
+        identityUploadStatus.className = "field-status is-loading";
+        identityUploadStatus.textContent = "Mengunggah foto…";
+        saveIdentityBtn.dataset.uploading = "true";
+        saveIdentityBtn.disabled = true;
+        const form = new FormData();
+        form.append("file", file);
+        form.append("upload_preset", "stunting_anak");
+        try {
+          const res = await fetch("https://api.cloudinary.com/v1_1/dydfth7zs/image/upload", { method: "POST", body: form });
+          const json = await res.json();
+          if (!res.ok || !json.secure_url) throw new Error(json.error?.message || "Upload gagal");
+          identityFotoUrl.value = json.secure_url;
+          identityUploadStatus.className = "field-status is-success";
+          identityUploadStatus.textContent = "Foto berhasil diunggah.";
+        } catch {
+          identityFotoUrl.value = child.foto_url || "";
+          identityPhotoPreview.src = child.foto_url || "/images/profile-posyandu.jpg";
+          identityUploadStatus.className = "field-status is-error";
+          identityUploadStatus.textContent = "Foto gagal diunggah. Foto lama tetap digunakan.";
+        } finally {
+          URL.revokeObjectURL(local);
+          saveIdentityBtn.dataset.uploading = "false";
+          saveIdentityBtn.disabled = false;
+        }
+      });
+    }
+
     document.getElementById("identityForm")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const button = document.getElementById("saveIdentity");
       const message = document.getElementById("identityMessage");
       if (!form.checkValidity()) { form.reportValidity(); return; }
+      if (button.dataset.uploading === "true") {
+        message.textContent = "Tunggu sampai foto selesai diunggah.";
+        return;
+      }
       const data = new FormData(form);
       message.textContent = "";
       setFormLoading(form, button, true, "Menyimpan...", "Simpan Perubahan");
@@ -210,7 +272,7 @@ const DetailAnakPage = {
           no_telepon_orang_tua: data.get("no_telepon_orang_tua")?.trim(),
           alamat: data.get("alamat")?.trim(),
           posyandu: child.posyandu || null,
-          foto_url: child.foto_url || null,
+          foto_url: document.getElementById("identityFotoUrl")?.value || child.foto_url || null,
         });
         closeDialog("identityDialog");
         await this.afterRender();
@@ -243,6 +305,25 @@ const DetailAnakPage = {
       } catch (error) {
         message.textContent = error.message || "Pemeriksaan gagal disimpan.";
         setFormLoading(form, button, false, "Menyimpan pemeriksaan...", "Simpan Pemeriksaan");
+      }
+    });
+
+    document.getElementById("hapusButton")?.addEventListener("click", () => openDialog("deleteDialog"));
+    document.getElementById("cancelDelete")?.addEventListener("click", () => closeDialog("deleteDialog"));
+    document.getElementById("confirmDelete")?.addEventListener("click", async () => {
+      const button = document.getElementById("confirmDelete");
+      const message = document.getElementById("deleteMessage");
+      button.disabled = true;
+      button.textContent = "Menghapus...";
+      message.textContent = "";
+      try {
+        await DetailAnakPresenter.hapusAnak(token, anakId);
+        closeDialog("deleteDialog");
+        window.location.hash = "/anak";
+      } catch (error) {
+        message.textContent = error.message || "Data anak gagal dihapus.";
+        button.disabled = false;
+        button.textContent = "Ya, hapus anak";
       }
     });
   },

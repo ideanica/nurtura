@@ -27,7 +27,16 @@ export function protectRoute(currentRoute) {
     return "/login";
   }
 
-  // 🧭 Skenario step-by-step
+  // ✅ Sudah login dan semua step selesai — boleh ke mana saja
+  if (token && steps.step1 && steps.step2 && steps.step3) {
+    // Jangan biarkan user yang sudah selesai onboarding kembali ke halaman onboarding
+    if (currentRoute === "/register" || currentRoute === "/buat-profile" || currentRoute === "/welcome") {
+      return "/dashboard";
+    }
+    return null;
+  }
+
+  // 🧭 Skenario step-by-step onboarding
   if (token && !steps.step1 && currentRoute !== "/register") {
     return "/register";
   }

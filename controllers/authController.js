@@ -16,7 +16,7 @@ const register = async (req, res) => {
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
-  await userModel.createUser(username, hashedPassword);
+  await userModel.createUser(username, hashedPassword, 'kader');
 
   res.status(201).json({ error: false, message: 'User Created' });
 };
@@ -35,7 +35,13 @@ const login = async (req, res) => {
     return res.status(401).json({ error: true, message: 'Invalid password' });
   }
 
-  const token = generateToken({ userId: user.id, username: user.username });
+  const token = generateToken({
+    userId: user.id,
+    username: user.username,
+    role: user.role || 'kader',
+    puskesmas_id: user.puskesmas_id || null,
+    posyandu_id: user.posyandu_id || null,
+  });
 
   res.status(200).json({
     error: false,
@@ -43,6 +49,9 @@ const login = async (req, res) => {
     loginResult: {
       userId: user.id,
       username: user.username,
+      role: user.role || 'kader',
+      puskesmas_id: user.puskesmas_id || null,
+      posyandu_id: user.posyandu_id || null,
       token,
     },
   });
@@ -56,7 +65,7 @@ const getProfile = async (req, res) => {
 
     const decoded = verifyToken(token);
 
-    const result = await pool.query('SELECT id, username FROM admin WHERE id = $1', [decoded.userId]);
+    const result = await pool.query('SELECT id, username, role, puskesmas_id, posyandu_id FROM admin WHERE id = $1', [decoded.userId]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ message: 'User not found' });

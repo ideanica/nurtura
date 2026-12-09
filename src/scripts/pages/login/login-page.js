@@ -35,6 +35,11 @@ const LoginPage = {
   },
 
   async afterRender() {
+    // Redirect if already authenticated and onboarding complete
+    const token = localStorage.getItem("token");
+    const step3 = localStorage.getItem("step3_completed");
+    if (token && step3 === "true") { window.location.hash = "/dashboard"; return; }
+
     this.presenter = new LoginPresenter({ view: this });
     const form = document.getElementById("loginForm");
     const password = document.getElementById("password");

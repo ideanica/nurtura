@@ -1,4 +1,5 @@
 const pool = require('../config/database');
+const { calculateAgeMonths, calculateHaz, classifyNutrition } = require('../utils/nutrition');
 
 const createRiwayat = async (req, res) => {
   const userId = req.user.userId;
@@ -7,14 +8,14 @@ const createRiwayat = async (req, res) => {
     tanggal_pemeriksaan,
     tinggi_badan,
     berat_badan,
-    umur_bulan,
+    umur_bulan: legacyAge,
     status,
     predicted_class,
     lingkar_kepala,
     catatan,
   } = req.body;
 
-  if (!anak_id || !tanggal_pemeriksaan || tinggi_badan == null || berat_badan == null || umur_bulan == null || !status) {
+  if (!anak_id || !tanggal_pemeriksaan || tinggi_badan == null || berat_badan == null) {
     return res.status(400).json({ message: 'Field pemeriksaan belum lengkap' });
   }
 
@@ -23,27 +24,36 @@ const createRiwayat = async (req, res) => {
     client = await pool.connect();
     await client.query('BEGIN');
     const ownedChild = await client.query(
-      `SELECT id FROM status_anak WHERE id = $1 AND user_id = $2 FOR UPDATE`,
+      `SELECT id, tanggal_lahir, jenis_kelamin FROM status_anak WHERE id = $1 AND user_id = $2 FOR UPDATE`,
       [anak_id, userId]
     );
     if (ownedChild.rowCount === 0) {
       await client.query('ROLLBACK');
       return res.status(404).json({ message: 'Data anak tidak ditemukan' });
     }
+    const child = ownedChild.rows[0];
+    const ageMonths = calculateAgeMonths(child.tanggal_lahir, tanggal_pemeriksaan) ?? Number(legacyAge);
+    if (!Number.isFinite(ageMonths) || ageMonths < 0) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ message: 'Umur anak tidak dapat dihitung. Lengkapi tanggal lahir anak.' });
+    }
+    const haz = calculateHaz(ageMonths, child.jenis_kelamin, tinggi_badan);
+    const statusGizi = classifyNutrition(haz);
+    const finalStatus = status || statusGizi;
 
     const result = await client.query(`
       INSERT INTO riwayat_pemeriksaan
-      (anak_id, tanggal_pemeriksaan, tinggi_badan, berat_badan, umur_bulan, status, predicted_class, lingkar_kepala, catatan)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      (anak_id, tanggal_pemeriksaan, tinggi_badan, berat_badan, umur_bulan, status, predicted_class, lingkar_kepala, catatan, haz, status_gizi, ml_predicted_class, ml_label)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
       RETURNING *
-    `, [anak_id, tanggal_pemeriksaan, tinggi_badan, berat_badan, umur_bulan, status, predicted_class ?? null, lingkar_kepala ?? null, catatan ?? null]);
+    `, [anak_id, tanggal_pemeriksaan, tinggi_badan, berat_badan, ageMonths, finalStatus, null, lingkar_kepala ?? null, catatan ?? null, haz, statusGizi, predicted_class ?? null, null]);
 
     await client.query(`
       UPDATE status_anak
       SET umur_bulan=$1, tinggi_badan=$2, berat_badan=$3, label=$4, predicted_class=$5,
           last_checkup_at=$6, updated_at=CURRENT_TIMESTAMP
       WHERE id=$7 AND user_id=$8
-    `, [umur_bulan, tinggi_badan, berat_badan, status, predicted_class ?? null, tanggal_pemeriksaan, anak_id, userId]);
+    `, [ageMonths, tinggi_badan, berat_badan, statusGizi, predicted_class ?? null, tanggal_pemeriksaan, anak_id, userId]);
 
     await client.query('COMMIT');
     res.status(201).json({ message: 'Riwayat pemeriksaan berhasil ditambahkan', data: result.rows[0] });
@@ -55,46 +65,6 @@ const createRiwayat = async (req, res) => {
     res.status(500).json({ message: 'Gagal menambahkan riwayat' });
   } finally {
     if (client) client.release();
-  }
-};
-
-const getRiwayatReport = async (req, res) => {
-  const userId = req.user.userId;
-  try {
-    const result = await pool.query(`
-      SELECT
-        r.id,
-        r.anak_id,
-        r.tanggal_pemeriksaan,
-        r.tinggi_badan,
-        r.berat_badan,
-        r.umur_bulan,
-        r.status,
-        r.predicted_class,
-        r.lingkar_kepala,
-        r.catatan,
-        r.created_at,
-        s.nama,
-        s.nomor_identitas,
-        s.jenis_kelamin,
-        s.tanggal_lahir,
-        s.nama_orang_tua,
-        s.alamat,
-        s.no_telepon_orang_tua,
-        s.posyandu
-      FROM riwayat_pemeriksaan r
-      INNER JOIN status_anak s ON s.id = r.anak_id
-      WHERE s.user_id = $1
-      ORDER BY r.tanggal_pemeriksaan DESC, r.id DESC
-    `, [userId]);
-
-    res.json({
-      message: 'Data laporan pemeriksaan berhasil diambil',
-      data: result.rows,
-    });
-  } catch (error) {
-    console.error('Gagal ambil laporan pemeriksaan:', error);
-    res.status(500).json({ message: 'Gagal mengambil data laporan pemeriksaan' });
   }
 };
 
@@ -152,7 +122,7 @@ const deleteRiwayatById = async (req, res) => {
         SET umur_bulan=$1, tinggi_badan=$2, berat_badan=$3, label=$4, predicted_class=$5,
             last_checkup_at=$6, updated_at=CURRENT_TIMESTAMP
         WHERE id=$7 AND user_id=$8
-      `, [item.umur_bulan, item.tinggi_badan, item.berat_badan, item.status, item.predicted_class, item.tanggal_pemeriksaan, anakId, userId]);
+      `, [item.umur_bulan, item.tinggi_badan, item.berat_badan, item.status_gizi || item.status, item.predicted_class, item.tanggal_pemeriksaan, anakId, userId]);
     } else {
       await client.query(`
         UPDATE status_anak
@@ -172,6 +142,46 @@ const deleteRiwayatById = async (req, res) => {
     res.status(500).json({ message: 'Gagal menghapus riwayat' });
   } finally {
     if (client) client.release();
+  }
+};
+
+const getRiwayatReport = async (req, res) => {
+  const userId = req.user.userId;
+  try {
+    const result = await pool.query(`
+      SELECT
+        r.id,
+        r.anak_id,
+        r.tanggal_pemeriksaan,
+        r.tinggi_badan,
+        r.berat_badan,
+        r.umur_bulan,
+        r.status,
+        r.predicted_class,
+        r.lingkar_kepala,
+        r.catatan,
+        r.created_at,
+        s.nama,
+        s.nomor_identitas,
+        s.jenis_kelamin,
+        s.tanggal_lahir,
+        s.nama_orang_tua,
+        s.alamat,
+        s.no_telepon_orang_tua,
+        s.posyandu
+      FROM riwayat_pemeriksaan r
+      INNER JOIN status_anak s ON s.id = r.anak_id
+      WHERE s.user_id = $1
+      ORDER BY r.tanggal_pemeriksaan DESC, r.id DESC
+    `, [userId]);
+
+    res.json({
+      message: 'Data laporan pemeriksaan berhasil diambil',
+      data: result.rows,
+    });
+  } catch (error) {
+    console.error('Gagal ambil laporan pemeriksaan:', error);
+    res.status(500).json({ message: 'Gagal mengambil data laporan pemeriksaan' });
   }
 };
 

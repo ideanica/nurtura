@@ -198,6 +198,156 @@ async function migrate({ closePool = true } = {}) {
       );
     `);
 
+    // --- RBAC dasar: role + organisasi pada user master (admin) ---
+    await pool.query(`
+      ALTER TABLE admin
+      ADD COLUMN IF NOT EXISTS role VARCHAR(40) NOT NULL DEFAULT 'kader',
+      ADD COLUMN IF NOT EXISTS puskesmas_id INTEGER,
+      ADD COLUMN IF NOT EXISTS posyandu_id INTEGER,
+      ADD COLUMN IF NOT EXISTS nama_lengkap VARCHAR(255),
+      ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS puskesmas (
+        id SERIAL PRIMARY KEY,
+        nama VARCHAR(255) NOT NULL,
+        alamat TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS posyandu (
+        id SERIAL PRIMARY KEY,
+        puskesmas_id INTEGER REFERENCES puskesmas(id) ON DELETE SET NULL,
+        nama VARCHAR(255) NOT NULL,
+        alamat TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await pool.query(`
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint WHERE conname = 'admin_posyandu_id_fkey'
+        ) THEN
+          ALTER TABLE admin
+          ADD CONSTRAINT admin_posyandu_id_fkey FOREIGN KEY (posyandu_id) REFERENCES posyandu(id) ON DELETE SET NULL;
+        END IF;
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint WHERE conname = 'admin_puskesmas_id_fkey'
+        ) THEN
+          ALTER TABLE admin
+          ADD CONSTRAINT admin_puskesmas_id_fkey FOREIGN KEY (puskesmas_id) REFERENCES puskesmas(id) ON DELETE SET NULL;
+        END IF;
+      END $$;
+    `);
+
+    // --- Anak terikat ke posyandu/puskesmas (opsional) ---
+    await pool.query(`
+      ALTER TABLE status_anak
+      ADD COLUMN IF NOT EXISTS posyandu_id INTEGER REFERENCES posyandu(id) ON DELETE SET NULL,
+      ADD COLUMN IF NOT EXISTS puskesmas_id INTEGER REFERENCES puskesmas(id) ON DELETE SET NULL;
+    `);
+
+    // --- Z-score & status standar pada riwayat pemeriksaan ---
+    await pool.query(`
+      ALTER TABLE riwayat_pemeriksaan
+      ADD COLUMN IF NOT EXISTS haz FLOAT,
+      ADD COLUMN IF NOT EXISTS waz FLOAT,
+      ADD COLUMN IF NOT EXISTS whz FLOAT,
+      ADD COLUMN IF NOT EXISTS status_gizi VARCHAR(60),
+      ADD COLUMN IF NOT EXISTS ml_predicted_class INT,
+      ADD COLUMN IF NOT EXISTS ml_label VARCHAR(60);
+    `);
+
+    // --- Modul imunisasi ---
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS vaccines (
+        id SERIAL PRIMARY KEY,
+        code VARCHAR(60),
+        nama VARCHAR(255) NOT NULL,
+        dosis_ke INT NOT NULL DEFAULT 1,
+        usia_bulan INT NOT NULL DEFAULT 0,
+        urutan INT NOT NULL DEFAULT 0,
+        aktif BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS child_immunizations (
+        id SERIAL PRIMARY KEY,
+        anak_id INT NOT NULL REFERENCES status_anak(id) ON DELETE CASCADE,
+        vaccine_id INT NOT NULL REFERENCES vaccines(id) ON DELETE CASCADE,
+        status VARCHAR(30) NOT NULL DEFAULT 'belum',
+        tanggal_target DATE,
+        tanggal_pemberian DATE,
+        tempat VARCHAR(255),
+        petugas VARCHAR(255),
+        batch VARCHAR(100),
+        catatan TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE (anak_id, vaccine_id)
+      );
+    `);
+
+    // --- Jadwal kegiatan (hari Posyandu / hari suntik) ---
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS schedules (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER REFERENCES admin(id) ON DELETE CASCADE,
+        puskesmas_id INTEGER REFERENCES puskesmas(id) ON DELETE SET NULL,
+        posyandu_id INTEGER REFERENCES posyandu(id) ON DELETE SET NULL,
+        tanggal DATE NOT NULL,
+        waktu_mulai TIME,
+        waktu_selesai TIME,
+        jenis VARCHAR(60) NOT NULL DEFAULT 'Posyandu rutin',
+        judul VARCHAR(255),
+        lokasi VARCHAR(255),
+        petugas VARCHAR(255),
+        target_peserta TEXT,
+        keterangan TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    // --- Audit log minimal ---
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS audit_log (
+        id SERIAL PRIMARY KEY,
+        user_id INTEGER REFERENCES admin(id) ON DELETE SET NULL,
+        action VARCHAR(80) NOT NULL,
+        entity VARCHAR(80) NOT NULL,
+        entity_id INTEGER,
+        detail JSONB,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    // --- Seed master vaksin (idempotent) ---
+    await pool.query(`
+      INSERT INTO vaccines (code, nama, dosis_ke, usia_bulan, urutan)
+      SELECT * FROM (VALUES
+        ('HB0','Hepatitis B (HB-0)',1,0,1),
+        ('BCG','BCG',1,1,2),
+        ('POLIO1','Polio 1',1,2,3),
+        ('DPT1','DPT-HB-Hib 1',1,2,4),
+        ('POLIO2','Polio 2',2,3,5),
+        ('DPT2','DPT-HB-Hib 2',2,3,6),
+        ('POLIO3','Polio 3',3,4,7),
+        ('DPT3','DPT-HB-Hib 3',3,4,8),
+        ('POLIO4','Polio 4',4,9,9),
+        ('CAMPAK','Campak/MR',1,9,10),
+        ('DPT4','DPT-HB-Hib 4 (booster)',4,18,11),
+        ('CAMPAK2','Campak/MR 2 (booster)',2,24,12)
+      ) AS v(code,nama,dosis_ke,usia_bulan,urutan)
+      WHERE NOT EXISTS (SELECT 1 FROM vaccines WHERE code = v.code);
+    `);
+
     console.log('✅ Semua migrasi database berhasil dijalankan.');
   } catch (err) {
     console.error('❌ Gagal migrasi:', err);

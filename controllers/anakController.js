@@ -1,4 +1,5 @@
 const pool = require('../config/database');
+const { logAudit } = require('../utils/audit');
 
 const normalizePhone = (value) => String(value || '').trim();
 
@@ -86,6 +87,7 @@ const createAnak = async (req, res) => {
       foto_url || null,
     ]);
 
+    logAudit(userId, 'CREATE', 'anak', result.rows[0].id, { nama: result.rows[0].nama });
     res.status(201).json({
       message: 'Data identitas anak berhasil disimpan',
       data: result.rows[0],
@@ -172,6 +174,7 @@ const deleteAnakById = async (req, res) => {
     if (result.rowCount === 0) {
       return res.status(404).json({ message: 'Data anak tidak ditemukan' });
     }
+    logAudit(userId, 'DELETE', 'anak', Number(id), {});
     res.json({ message: 'Data anak dan seluruh riwayat pemeriksaannya berhasil dihapus' });
   } catch (error) {
     console.error('Gagal hapus data anak:', error);

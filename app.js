@@ -23,6 +23,12 @@ const statistikRoutes = require('./routes/statistikRoutes');
 app.use('/api', statistikRoutes);
 const profileRoutes = require('./routes/profileRoutes');
 app.use('/api/profile', profileRoutes);
+const immunizationRoutes = require('./routes/immunizationRoutes');
+app.use('/api', immunizationRoutes);
+const scheduleRoutes = require('./routes/scheduleRoutes');
+app.use('/api', scheduleRoutes);
+const reportRoutes = require('./routes/reportRoutes');
+app.use('/api', reportRoutes);
 const mlRoutes = require('./routes/mlRoutes');
 app.use('/ml', mlRoutes);
 

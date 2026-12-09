@@ -29,9 +29,10 @@ const getStatistik = async (req, res) => {
       }
 
       let keyStatistik = null;
-      if (label === 'Normal') keyStatistik = 'Normal';
-      else if (label === 'Stunting') keyStatistik = 'Stunted';
-      else if (label === 'Berpotensi Stunting') keyStatistik = 'Severely Stunted';
+      const normalized = String(label || '').toLowerCase().trim();
+      if (normalized === 'normal') keyStatistik = 'Normal';
+      else if (normalized === 'stunted' || normalized === 'stunting') keyStatistik = 'Stunted';
+      else if (normalized === 'severely stunted' || normalized === 'berpotensi stunting') keyStatistik = 'Severely Stunted';
 
       if (keyStatistik) statistik[tahun][keyStatistik] += Number(jumlah);
     });

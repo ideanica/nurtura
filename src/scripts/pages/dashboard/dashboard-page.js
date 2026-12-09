@@ -101,15 +101,15 @@ const DashboardPage = {
 
   async afterRender() {
     const token = localStorage.getItem("token");
-    const statistik = await getStatistik(token);
-    const anakData = await getStatusAnak(token);
+    const [statistik, anakData] = await Promise.all([
+      getStatistik(token).catch(() => null),
+      getStatusAnak(token).catch(() => []),
+    ]);
 
-    if (!statistik) {
-      console.warn("Data statistik tidak tersedia.");
-      return;
-    }
+    const safeStatistik = statistik || {};
+    const safeAnakData = Array.isArray(anakData) ? anakData : [];
 
-    const tahunList = Object.keys(statistik).sort().reverse();
+    const tahunList = Object.keys(safeStatistik).sort().reverse();
     if (!tahunList.includes("All")) tahunList.unshift("All");
 
     const tahunSelect = document.getElementById("tahun-select");
@@ -122,18 +122,18 @@ const DashboardPage = {
     });
 
     tahunAktif = "All";
-    updateDashboard(tahunAktif, statistik);
+    updateDashboard(tahunAktif, safeStatistik);
 
     tahunSelect.addEventListener("change", (event) => {
       tahunAktif = event.target.value;
-      updateDashboard(tahunAktif, statistik);
+      updateDashboard(tahunAktif, safeStatistik);
     });
 
     document.querySelectorAll(".summary-box").forEach((box) => {
       box.addEventListener("click", () => {
         const status = box.getAttribute("data-status");
         const targetLabels = labelMappingAPI[status] || [status];
-        const filtered = anakData.filter((anak) => {
+        const filtered = safeAnakData.filter((anak) => {
           if (!anak.last_checkup_at) return false;
           const tahunPemeriksaan = new Date(anak.last_checkup_at).getFullYear().toString();
           const label = anak.label?.toLowerCase().trim();
@@ -199,21 +199,43 @@ function updateDashboard(tahun, statistik) {
   });
 }
 
+const escHtml = (v = "") => String(v ?? "").replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
+
 function tampilkanModal(data, status, tahunAktif) {
   const modal = document.getElementById("anak-modal");
   const title = document.getElementById("modal-title");
   const body = document.getElementById("modal-list");
   const sorted = [...data].sort((a, b) => new Date(b.last_checkup_at) - new Date(a.last_checkup_at));
+  const periodeLabel = tahunAktif === "All" ? "Semua Tahun" : `Tahun ${tahunAktif}`;
 
-  title.textContent = `Daftar Anak dengan Status: ${getLabelDisplay(status)} (${tahunAktif === "All" ? "Semua Tahun" : `Tahun ${tahunAktif}`})`;
+  title.textContent = `${getLabelDisplay(status)} — ${periodeLabel}`;
   body.innerHTML = sorted.length === 0
-    ? `<p><em>Tidak ada anak dengan status ini di ${tahunAktif === "All" ? "Semua Tahun" : `Tahun ${tahunAktif}`}.</em></p>`
-    : sorted.map((anak) => `
-        <div class="anak-item-card">
-          <div class="anak-item-header"><strong>${anak.nama}</strong></div>
-          <div class="anak-item-body">${anak.jenis_kelamin} • Umur: ${anak.umur_bulan} bln<br>TB: ${anak.tinggi_badan} cm • BB: ${anak.berat_badan} kg</div>
-          <div class="anak-item-footer">Pemeriksaan terakhir: ${new Date(anak.last_checkup_at).toLocaleDateString("id-ID")}</div>
-        </div>`).join("");
+    ? `<p class="modal-empty"><em>Tidak ada anak dengan status ini di ${escHtml(periodeLabel)}.</em></p>`
+    : sorted.map((anak) => {
+        const tanggal = anak.last_checkup_at
+          ? new Date(anak.last_checkup_at).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
+          : "-";
+        return `
+        <button
+          class="anak-item-card anak-item-card-btn"
+          type="button"
+          data-id="${escHtml(String(anak.id))}"
+          aria-label="Buka detail ${escHtml(anak.nama)}"
+        >
+          <div class="anak-item-header"><strong>${escHtml(anak.nama)}</strong></div>
+          <div class="anak-item-body">${escHtml(anak.jenis_kelamin)} · Umur: ${escHtml(String(anak.umur_bulan ?? "-"))} bln · TB: ${escHtml(String(anak.tinggi_badan ?? "-"))} cm · BB: ${escHtml(String(anak.berat_badan ?? "-"))} kg</div>
+          <div class="anak-item-footer">Pemeriksaan terakhir: ${escHtml(tanggal)} <span class="modal-detail-hint">Buka detail →</span></div>
+        </button>`;
+      }).join("");
+
+  // Navigate to detail on card click
+  body.querySelectorAll(".anak-item-card-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      localStorage.setItem("anak_id", btn.dataset.id);
+      closeDashboardModal();
+      window.location.hash = "/detail-anak";
+    });
+  });
 
   modal.classList.remove("hidden");
   modal.classList.add("open");
