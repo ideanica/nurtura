@@ -62,7 +62,7 @@ const ManageVaccinesPage = {
         <dialog id="detailVaccineDialog" class="editor-dialog" aria-labelledby="detailVaccineDialogTitle">
           <form id="detailVaccineForm" class="dialog-form" novalidate>
             <div class="dialog-heading">
-              <div><h2 id="detailVaccineDialogDetail">Detail Vaksin</h2><p>Informasi lengkap vaksin ini.</p></div>
+              <div><h2 id="detailVaccineDialogTitle">Detail Vaksin</h2><p>Informasi lengkap vaksin ini.</p></div>
               <button type="button" class="dialog-x" id="closeDetailVaccineDialog" aria-label="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="dialog-grid">
@@ -96,9 +96,10 @@ const ManageVaccinesPage = {
     let vaccines = [];
     try {
       const response = await fetch(`${location.origin}/api/vaccines?includeInactive=true`, { headers: { Authorization: `Bearer ${token}` } });
-      if (response.ok) {
-        const data = await response.json();
-        vaccines = data.data || [];
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        msg.textContent = data.message || 'Gagal mengambil daftar vaksin';
+        msg.className = 'dialog-message';
       }
     } catch (e) {
       // ignore - render empty state later
@@ -157,6 +158,7 @@ const ManageVaccinesPage = {
         document.getElementById('vaccineDosis').value = v.dosis_ke || 1;
         document.getElementById('vaccineAktif').checked = v.aktif !== false;
         document.getElementById('saveVaccineBtn').textContent = 'Update';
+        dialog.dataset.id = String(v.id);
         dialog.showModal();
         return;
       }
@@ -207,6 +209,7 @@ const ManageVaccinesPage = {
       document.getElementById('vaccineDialogTitle').textContent = 'Tambah Vaksin Baru';
       form.reset();
       document.getElementById('saveVaccineBtn').textContent = 'Simpan';
+      delete dialog.dataset.id;
       dialog.showModal();
     });
 

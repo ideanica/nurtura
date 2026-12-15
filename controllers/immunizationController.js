@@ -303,8 +303,8 @@ const getImmunizationSummary = async (req, res) => {
 module.exports = {
   getVaccines,
   createVaccine,
-  updateVaccine,
-  deleteVaccine,
+  updateVaccineById,
+  deleteVaccineById,
   getChildImmunizations,
   updateImmunization,
   recordImmunization,
