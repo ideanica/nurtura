@@ -105,14 +105,14 @@
 .auth-form-panel {
   min-height: 100vh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 46px clamp(24px, 6vw, 76px);
   background: var(--surface);
 }
 .auth-form-panel-scroll { align-items: flex-start; overflow: auto; }
 
-.auth-form-wrap { width: min(100%, 440px); }
+.auth-form-wrap { width: min(100%, 440px); margin: auto; }
 .auth-form-wrap-wide { width: min(100%, 580px); padding: 12px 0 40px; }
 
 .auth-form-heading { margin: 22px 0 24px; }
@@ -263,6 +263,36 @@
   cursor: pointer;
 }
 .upload-button:hover { border-color: #a9c0de; background: var(--primary-tint); color: var(--primary-strong); }
+
+/* ----- Desktop: panel kiri tetap, hanya panel form kanan yang bergulir ----- */
+@media (min-width: 921px) {
+  .auth-page {
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  .auth-brand-panel {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .auth-form-panel {
+    height: 100vh;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c7d5e8 transparent;
+  }
+  .auth-form-panel::-webkit-scrollbar { width: 8px; }
+  .auth-form-panel::-webkit-scrollbar-track { background: transparent; }
+  .auth-form-panel::-webkit-scrollbar-thumb {
+    border: 2px solid var(--surface);
+    border-radius: 999px;
+    background: #c7d5e8;
+  }
+  .auth-form-panel::-webkit-scrollbar-thumb:hover { background: #a9c0de; }
+}
 
 /* ----- Responsive ----- */
 @media (max-width: 920px) {
