@@ -264,21 +264,25 @@
 }
 .upload-button:hover { border-color: #a9c0de; background: var(--primary-tint); color: var(--primary-strong); }
 
-/* ----- Desktop: panel kiri tetap, hanya panel form kanan yang bergulir ----- */
+/* ----- Desktop: panel kiri setinggi layar, hanya panel form kanan yang bergulir ----- */
 @media (min-width: 921px) {
   .auth-page {
     height: 100vh;
-    min-height: 100vh;
+    height: 100dvh;
+    min-height: 0;
     overflow: hidden;
   }
   .auth-brand-panel {
     height: 100vh;
+    height: 100dvh;
     min-height: 0;
     overflow: hidden;
   }
   .auth-form-panel {
     height: 100vh;
+    height: 100dvh;
     min-height: 0;
+    align-items: flex-start;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
