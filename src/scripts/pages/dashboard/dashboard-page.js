@@ -218,7 +218,7 @@ function updateDashboard(tahun, statistik) {
         borderWidth: 0,
         borderRadius: 18,
         borderSkipped: false,
-        backgroundColor: ["#8fcbb0", "#e7c876", "#d99aa1"],
+        backgroundColor: ["#3b82f6", "#f59e0b", "#f43f5e"],
         maxBarThickness: 76,
       }],
     },
@@ -226,11 +226,11 @@ function updateDashboard(tahun, statistik) {
       layout: { padding: 0 }, responsive: true, maintainAspectRatio: false,
       plugins: {
         title: { display: false }, legend: { display: false },
-        tooltip: { backgroundColor: "#242620", padding: 12, displayColors: false, callbacks: { label: (context) => `${context.raw} anak` } },
+        tooltip: { backgroundColor: "#0f1f3d", titleColor: "#ffffff", bodyColor: "#e2eaf5", padding: 12, cornerRadius: 10, displayColors: false, callbacks: { label: (context) => `${context.raw} anak` } },
       },
       scales: {
-        y: { beginAtZero: true, ticks: { stepSize: 1, color: "#8a877f", precision: 0 }, grid: { color: "#eee8df" }, border: { display: false } },
-        x: { ticks: { color: "#5e5f59", font: { weight: 600 } }, grid: { display: false }, border: { display: false } },
+        y: { beginAtZero: true, ticks: { stepSize: 1, color: "#8492a8", precision: 0 }, grid: { color: "#e2eaf5" }, border: { display: false } },
+        x: { ticks: { color: "#2c3a54", font: { weight: 700 } }, grid: { display: false }, border: { display: false } },
       },
     },
   });

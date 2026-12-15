@@ -21,9 +21,12 @@ const SchedulePage = {
             <p>Buat jadwal hari Posyandu, imunisasi, PMT, penyuluhan, dan kunjungan rumah.</p>
           </div>
         </div>
-        <section class="card" style="margin-bottom:1rem;">
-          <h3>Tambah Jadwal</h3>
-          <form id="scheduleForm" class="form-grid" style="display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+        <section class="form-card">
+          <div class="form-card-heading">
+            <h3>Tambah Jadwal</h3>
+            <p>Isi detail kegiatan Posyandu yang akan datang.</p>
+          </div>
+          <form id="scheduleForm" class="record-form">
             <input type="date" id="schTanggal" required />
             <input type="time" id="schMulai" />
             <select id="schJenis">
@@ -31,7 +34,7 @@ const SchedulePage = {
             </select>
             <input type="text" id="schJudul" placeholder="Judul" />
             <input type="text" id="schLokasi" placeholder="Lokasi" />
-            <button type="submit" class="hero-primary">Simpan</button>
+            <button type="submit" class="btn-primary">Simpan</button>
           </form>
         </section>
         <div class="table-container responsive-table-wrap">

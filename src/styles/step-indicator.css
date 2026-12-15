@@ -1,1 +1,72 @@
-.step-indicator{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.step{position:relative;display:flex;align-items:center;gap:8px;color:#a19c93;font-size:.72rem;font-weight:750}.step:not(:last-child):after{content:"";position:absolute;left:34px;right:-5px;top:14px;height:1px;background:#e4ddd3;z-index:0}.step-number{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border:1px solid #ddd6cc;border-radius:50%;background:#fffdf9;color:#918b82;font-size:.68rem}.step-label{position:relative;z-index:1;background:#fffdf9;padding-right:7px}.step.active{color:#3f463f}.step.active .step-number{background:#e9e1f7;border-color:#cfc0ea;color:#4e415f}.step.done{color:#557664}.step.done .step-number{background:#dff3e7;border-color:#a7d3b9;color:#315e4c}@media(max-width:520px){.step-label{display:none}.step{justify-content:center}.step:not(:last-child):after{left:60%;right:-40%}}
+.step-indicator {
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted-2);
+  font-size: .74rem;
+  font-weight: 700;
+}
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 36px;
+  right: -4px;
+  top: 14px;
+  height: 1px;
+  background: var(--line-strong);
+  z-index: 0;
+}
+
+.step-number {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 700;
+}
+.step-label {
+  position: relative;
+  z-index: 1;
+  padding-right: 8px;
+  background: var(--surface);
+}
+
+.step.active { color: var(--primary-strong); }
+.step.active .step-number {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+.step.done { color: var(--success); }
+.step.done .step-number {
+  border-color: #9ddcc0;
+  background: var(--success-soft);
+  color: var(--success);
+}
+.step.done:not(:last-child)::after { background: #9ddcc0; }
+
+@media (max-width: 520px) {
+  .step-label { display: none; }
+  .step { justify-content: center; }
+  .step:not(:last-child)::after { left: 60%; right: -40%; }
+}

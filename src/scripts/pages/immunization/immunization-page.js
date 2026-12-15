@@ -21,14 +21,17 @@ const ImmunizationPage = {
             <p>Daftar anak yang belum mendapat vaksin sesuai jadwal target.</p>
           </div>
         </div>
-        <section class="card" style="margin-bottom:1rem;">
-          <h3>Catat Pemberian Imunisasi</h3>
-          <form id="immForm" style="display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+        <section class="form-card">
+          <div class="form-card-heading">
+            <h3>Catat Pemberian Imunisasi</h3>
+            <p>Pilih anak dan vaksin, lalu simpan tanggal pemberian.</p>
+          </div>
+          <form id="immForm" class="record-form">
             <select id="immAnak"></select>
             <select id="immVaksin"></select>
             <input type="date" id="immTanggal" />
             <input type="text" id="immTempat" placeholder="Tempat" />
-            <button type="submit" class="hero-primary">Simpan</button>
+            <button type="submit" class="btn-primary">Simpan</button>
           </form>
         </section>
         <div class="table-container responsive-table-wrap">
