@@ -1,8 +1,8 @@
 {
-  "name": "smart-stunting",
+  "name": "carenest",
   "version": "4.0.0",
   "private": true,
-  "description": "SMART - Stunting Monitoring Alert Response Tools",
+  "description": "Carenest - Child Growth Monitoring System",
   "main": "app.js",
   "scripts": {
     "dev": "concurrently -k -n SERVER,WEB \"nodemon app.js\" \"webpack serve --config webpack.dev.js\"",
@@ -10,7 +10,7 @@
     "start": "node app.js",
     "migrate": "node migrate.js",
     "check": "node scripts/check.js",
-    "test:security": "node tests/dataIsolation.integration.js"
+    "test:security": "node -r dotenv/config tests/dataIsolation.integration.js"
   },
   "dependencies": {
     "@tensorflow/tfjs": "^4.22.0",

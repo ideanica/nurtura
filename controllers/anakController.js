@@ -1,7 +1,52 @@
 const pool = require('../config/database');
 const { logAudit } = require('../utils/audit');
+const { isDateOnly, isFutureDateOnly, parsePositiveInt } = require('../utils/validation');
 
 const normalizePhone = (value) => String(value || '').trim();
+
+const normalizeGender = (value) => {
+  const raw = String(value || '').trim().toLowerCase();
+  if (raw === 'laki-laki') return 'Laki-laki';
+  if (raw === 'perempuan') return 'Perempuan';
+  return null;
+};
+
+// Validasi ID dan data identitas yang dipakai oleh create & update.
+const validateIdentity = (body) => {
+  const nama = String(body?.nama || '').trim();
+  const nomorIdentitas = String(body?.nomor_identitas || '').trim();
+  const namaOrangTua = String(body?.nama_orang_tua || '').trim();
+  const alamat = String(body?.alamat || '').trim();
+  const telepon = normalizePhone(body?.no_telepon_orang_tua);
+  const tanggalLahir = String(body?.tanggal_lahir || '').trim();
+  const jenisKelamin = normalizeGender(body?.jenis_kelamin);
+
+  if (!nama || !nomorIdentitas || !jenisKelamin || !tanggalLahir || !namaOrangTua || !alamat || !telepon) {
+    return { error: 'Nama lengkap, nomor identitas, jenis kelamin, tanggal lahir, nama orang tua/wali, alamat, dan nomor telepon wajib diisi.' };
+  }
+
+  if (!isDateOnly(tanggalLahir)) {
+    return { error: 'Format tanggal lahir harus YYYY-MM-DD dan merupakan tanggal yang valid.' };
+  }
+
+  if (isFutureDateOnly(tanggalLahir)) {
+    return { error: 'Tanggal lahir tidak boleh berada di masa depan.' };
+  }
+
+  return {
+    data: {
+      nama,
+      nomor_identitas: nomorIdentitas,
+      jenis_kelamin: jenisKelamin,
+      tanggal_lahir: tanggalLahir,
+      nama_orang_tua: namaOrangTua,
+      alamat,
+      no_telepon_orang_tua: telepon,
+      posyandu: body?.posyandu ? String(body.posyandu).trim() : null,
+      foto_url: body?.foto_url || null,
+    },
+  };
+};
 
 const getAllStatusAnak = async (req, res) => {
   const userId = req.user.userId;
@@ -20,8 +65,11 @@ const getAllStatusAnak = async (req, res) => {
 };
 
 const getAnakById = async (req, res) => {
-  const { id } = req.params;
+  const id = parsePositiveInt(req.params.id);
   const userId = req.user.userId;
+  if (!id) {
+    return res.status(400).json({ message: 'ID anak tidak valid' });
+  }
   try {
     const result = await pool.query(
       `SELECT * FROM status_anak WHERE id = $1 AND user_id = $2`,
@@ -39,6 +87,10 @@ const getAnakById = async (req, res) => {
 
 const createAnak = async (req, res) => {
   const userId = req.user.userId;
+  const validated = validateIdentity(req.body || {});
+  if (validated.error) {
+    return res.status(400).json({ message: validated.error });
+  }
   const {
     nama,
     nomor_identitas,
@@ -49,13 +101,7 @@ const createAnak = async (req, res) => {
     no_telepon_orang_tua,
     posyandu,
     foto_url,
-  } = req.body || {};
-
-  if (!nama || !nomor_identitas || !jenis_kelamin || !tanggal_lahir || !nama_orang_tua || !alamat || !no_telepon_orang_tua) {
-    return res.status(400).json({
-      message: 'Nama lengkap, nomor identitas, jenis kelamin, tanggal lahir, nama orang tua/wali, alamat, dan nomor telepon wajib diisi.',
-    });
-  }
+  } = validated.data;
 
   try {
     const result = await pool.query(`
@@ -102,8 +148,15 @@ const createAnak = async (req, res) => {
 };
 
 const updateAnakById = async (req, res) => {
-  const { id } = req.params;
+  const id = parsePositiveInt(req.params.id);
   const userId = req.user.userId;
+  if (!id) {
+    return res.status(400).json({ message: 'ID anak tidak valid' });
+  }
+  const validated = validateIdentity(req.body || {});
+  if (validated.error) {
+    return res.status(400).json({ message: validated.error });
+  }
   const {
     nama,
     nomor_identitas,
@@ -114,11 +167,7 @@ const updateAnakById = async (req, res) => {
     no_telepon_orang_tua,
     posyandu,
     foto_url,
-  } = req.body || {};
-
-  if (!nama || !nomor_identitas || !jenis_kelamin || !tanggal_lahir || !nama_orang_tua || !alamat || !no_telepon_orang_tua) {
-    return res.status(400).json({ message: 'Data identitas anak belum lengkap.' });
-  }
+  } = validated.data;
 
   try {
     const result = await pool.query(`
@@ -164,8 +213,11 @@ const updateAnakById = async (req, res) => {
 };
 
 const deleteAnakById = async (req, res) => {
-  const { id } = req.params;
+  const id = parsePositiveInt(req.params.id);
   const userId = req.user.userId;
+  if (!id) {
+    return res.status(400).json({ message: 'ID anak tidak valid' });
+  }
   try {
     const result = await pool.query(
       `DELETE FROM status_anak WHERE id = $1 AND user_id = $2`,

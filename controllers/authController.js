@@ -2,59 +2,89 @@ const bcrypt = require('bcryptjs');
 const pool = require('../config/database');
 const userModel = require('../models/userModel');
 const { generateToken, verifyToken } = require('../utils/jwt');
+const { USERNAME_PATTERN } = require('../utils/validation');
+
+const normalizeCredentials = (body) => {
+  const username = typeof body?.username === 'string' ? body.username.trim() : '';
+  const password = typeof body?.password === 'string' ? body.password : '';
+  return { username, password };
+};
 
 // 🔐 REGISTER
 const register = async (req, res) => {
-  const { username, password } = req.body;
-  if (!username || !password || password.length < 6) {
-    return res.status(400).json({ error: true, message: 'Invalid input' });
+  const { username, password } = normalizeCredentials(req.body);
+
+  if (!USERNAME_PATTERN.test(username)) {
+    return res.status(400).json({
+      error: true,
+      message: 'Username minimal 3 karakter dan hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda minus.',
+    });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({
+      error: true,
+      message: 'Password minimal 6 karakter.',
+    });
   }
 
-  const userExist = await userModel.findByUsername(username);
-  if (userExist) {
-    return res.status(409).json({ error: true, message: 'Username already exists' });
+  try {
+    const userExist = await userModel.findByUsername(username);
+    if (userExist) {
+      return res.status(409).json({ error: true, message: 'Username sudah digunakan.' });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await userModel.createUser(username, hashedPassword, 'kader');
+
+    res.status(201).json({ error: false, message: 'User Created' });
+  } catch (error) {
+    console.error('❌ Gagal registrasi:', error);
+    res.status(500).json({ error: true, message: 'Registrasi gagal. Coba lagi.' });
   }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-  await userModel.createUser(username, hashedPassword, 'kader');
-
-  res.status(201).json({ error: false, message: 'User Created' });
 };
 
 // 🔑 LOGIN
 const login = async (req, res) => {
-  const { username, password } = req.body;
-  const user = await userModel.findByUsername(username);
+  const { username, password } = normalizeCredentials(req.body);
 
-  if (!user) {
-    return res.status(404).json({ error: true, message: 'User not found' });
+  if (!username || !password) {
+    return res.status(400).json({ error: true, message: 'Username dan password wajib diisi.' });
   }
 
-  const isValid = await bcrypt.compare(password, user.password);
-  if (!isValid) {
-    return res.status(401).json({ error: true, message: 'Invalid password' });
-  }
+  try {
+    const user = await userModel.findByUsername(username);
 
-  const token = generateToken({
-    userId: user.id,
-    username: user.username,
-    role: user.role || 'kader',
-    puskesmas_id: user.puskesmas_id || null,
-    posyandu_id: user.posyandu_id || null,
-  });
+    // Pesan dan status dibuat sama untuk username yang tidak ada maupun
+    // password yang salah agar tidak memudahkan enumerasi akun.
+    const isValid = user ? await bcrypt.compare(password, user.password) : false;
+    if (!isValid) {
+      return res.status(401).json({ error: true, message: 'Username atau password salah.' });
+    }
 
-  res.status(200).json({
-    error: false,
-    message: 'success',
-    loginResult: {
+    const token = generateToken({
       userId: user.id,
       username: user.username,
       role: user.role || 'kader',
       puskesmas_id: user.puskesmas_id || null,
       posyandu_id: user.posyandu_id || null,
-      token,
-    },
-  });
+    });
+
+    res.status(200).json({
+      error: false,
+      message: 'success',
+      loginResult: {
+        userId: user.id,
+        username: user.username,
+        role: user.role || 'kader',
+        puskesmas_id: user.puskesmas_id || null,
+        posyandu_id: user.posyandu_id || null,
+        token,
+      },
+    });
+  } catch (error) {
+    console.error('❌ Gagal login:', error);
+    res.status(500).json({ error: true, message: 'Login gagal. Coba lagi.' });
+  }
 };
 
 // 🙋‍♂️ GET PROFILE (protected)

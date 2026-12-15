@@ -10,7 +10,7 @@ async function requestJson(url, options, fallbackMessage) {
   try {
     response = await fetch(url, options);
   } catch (error) {
-    throw new Error('Tidak dapat terhubung ke server. Pastikan backend NURTURA sedang berjalan.');
+    throw new Error('Tidak dapat terhubung ke server. Pastikan backend Carenest sedang berjalan.');
   }
 
   const contentType = response.headers.get('content-type') || '';

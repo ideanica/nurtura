@@ -57,8 +57,28 @@ async function migrate({ closePool = true } = {}) {
       ADD COLUMN IF NOT EXISTS tanggal_lahir DATE,
       ADD COLUMN IF NOT EXISTS posyandu VARCHAR(100),
       ADD COLUMN IF NOT EXISTS foto_url TEXT,
-      ADD COLUMN IF NOT EXISTS last_checkup_at TIMESTAMP,
+      ADD COLUMN IF NOT EXISTS last_checkup_at DATE,
       ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+    `);
+
+    // Samakan tipe data pada database lama. Tanggal pemeriksaan adalah tanggal
+    // kalender, bukan timestamp, sehingga tidak boleh bergeser karena timezone.
+    await pool.query(`
+      DO $$
+      BEGIN
+        IF EXISTS (
+          SELECT 1
+          FROM information_schema.columns
+          WHERE table_schema = 'public'
+            AND table_name = 'status_anak'
+            AND column_name = 'last_checkup_at'
+            AND data_type <> 'date'
+        ) THEN
+          ALTER TABLE status_anak
+          ALTER COLUMN last_checkup_at TYPE DATE USING last_checkup_at::date;
+        END IF;
+      END
+      $$;
     `);
 
     await pool.query(`

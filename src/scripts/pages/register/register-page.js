@@ -9,15 +9,15 @@ const RegisterPage = {
     return `
       <section class="auth-page">
         <aside class="auth-brand-panel">
-          <a class="auth-brand" href="#/register"><img src="/images/nurtura-logo.svg" alt="NURTURA - Child Growth Monitoring System" /></a>
-          <div class="auth-brand-message"><span class="auth-kicker">Langkah 1 dari 3</span><h1>Mulai ruang kerja <em>Posyandu.</em></h1><p>Buat akun, lengkapi profil Posyandu, lalu NURTURA siap digunakan untuk pemantauan pertumbuhan anak.</p></div>
+          <a class="auth-brand" href="#/register"><img src="/images/carenest-logo.svg" alt="Carenest - Child Growth Monitoring System" /></a>
+          <div class="auth-brand-message"><span class="auth-kicker">Langkah 1 dari 3</span><h1>Mulai ruang kerja <em>Posyandu.</em></h1><p>Buat akun, lengkapi profil Posyandu, lalu Carenest siap digunakan untuk pemantauan pertumbuhan anak.</p></div>
           <div class="auth-brand-points" aria-hidden="true"><span>Akun kader</span><span>Profil fasilitas</span><span>Mulai memantau</span></div>
           <div class="auth-orbit auth-orbit-one"></div><div class="auth-orbit auth-orbit-two"></div>
         </aside>
         <main class="auth-form-panel">
           <div class="auth-form-wrap">
             ${StepIndicator.render(1)}
-            <div class="auth-form-heading"><span class="auth-kicker">Buat akun</span><h2>Registrasi NURTURA</h2><p>Nama Posyandu digunakan sebagai identitas fasilitas. Username digunakan khusus untuk masuk ke akun.</p></div>
+            <div class="auth-form-heading"><span class="auth-kicker">Buat akun</span><h2>Registrasi Carenest</h2><p>Nama Posyandu digunakan sebagai identitas fasilitas. Username digunakan khusus untuk masuk ke akun.</p></div>
             <form id="registerForm" class="auth-form-card" novalidate>
               <label class="auth-field" for="namaPosyandu"><span>Nama Posyandu</span><input id="namaPosyandu" name="namaPosyandu" type="text" autocomplete="organization" maxlength="100" placeholder="Contoh: Posyandu Melati" required /></label>
               <label class="auth-field" for="username"><span>Username</span><input id="username" name="username" type="text" autocomplete="username" maxlength="100" placeholder="Contoh: posyandumelati" required /><small>Username ini yang digunakan saat login.</small></label>

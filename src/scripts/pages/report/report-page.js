@@ -1,5 +1,6 @@
 import '../../../styles/report.css';
 import getStatusAnak from '../../data/statusAnakApi.js';
+import { downloadReportCsv } from '../../data/reportApi.js';
 
 const esc = (v = '') => String(v ?? '').replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' }[c]));
 const statusClass = (v = '') => String(v).trim().toLowerCase().replace(/\s+/g, '-');
@@ -33,6 +34,7 @@ const ReportPage = {
             <p>Pemeriksaan terbaru setiap anak. Anak yang belum diperiksa tetap tercatat tanpa nilai pengukuran palsu.</p>
           </div>
           <div class="page-count" id="reportCount" aria-live="polite">Memuat data...</div>
+          <button id="exportCsvButton" class="btn-secondary" type="button">Unduh CSV pemeriksaan</button>
         </div>
         <div class="search-container report-search" role="search">
           <span class="search-icon" aria-hidden="true">⌕</span>
@@ -140,6 +142,23 @@ const ReportPage = {
         searchInput.value = '';
         filterData();
         searchInput.focus();
+      });
+
+      const exportButton = document.getElementById('exportCsvButton');
+      exportButton?.addEventListener('click', async () => {
+        const originalText = exportButton.textContent;
+        exportButton.disabled = true;
+        exportButton.textContent = 'Mengunduh...';
+        try {
+          await downloadReportCsv(token);
+        } catch (error) {
+          exportButton.textContent = error.message || 'Gagal mengunduh CSV';
+          setTimeout(() => { exportButton.textContent = originalText; }, 2500);
+          return;
+        } finally {
+          exportButton.disabled = false;
+        }
+        exportButton.textContent = originalText;
       });
     } catch (error) {
       count.textContent = 'Gagal memuat data';

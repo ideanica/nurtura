@@ -14,7 +14,7 @@ const ProfilePosyanduPresenter = {
     this._view.renderCreateForm();
 
     const pendingName = localStorage.getItem("pending_posyandu_name")?.trim();
-    const nameInput = document.getElementById("namaPosyandu");
+    const nameInput = document.getElementById("namaPosyandu") || document.getElementById("posyanduName");
     if (pendingName && nameInput && !nameInput.value) {
       nameInput.value = pendingName;
     }

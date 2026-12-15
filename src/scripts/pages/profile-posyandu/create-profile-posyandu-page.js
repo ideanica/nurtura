@@ -7,7 +7,7 @@ const CreateProfilePage = {
     return `
       <section class="auth-page">
         <aside class="auth-brand-panel">
-          <a class="auth-brand" href="#/buat-profile"><img src="/images/nurtura-logo.svg" alt="NURTURA - Child Growth Monitoring System" /></a>
+          <a class="auth-brand" href="#/buat-profile"><img src="/images/carenest-logo.svg" alt="Carenest - Child Growth Monitoring System" /></a>
           <div class="auth-brand-message"><span class="auth-kicker">Langkah 2 dari 3</span><h1>Kenalkan <em>Posyandu</em> Anda.</h1><p>Profil ini menjadi identitas ruang kerja dan membantu setiap data anak tersusun dalam konteks fasilitas yang tepat.</p></div>
           <div class="auth-brand-points" aria-hidden="true"><span>Identitas jelas</span><span>Foto fasilitas</span><span>Siap digunakan</span></div>
           <div class="auth-orbit auth-orbit-one"></div><div class="auth-orbit auth-orbit-two"></div>
@@ -57,6 +57,11 @@ const CreateProfilePage = {
     const submitProfileButton = document.getElementById("submitProfileButton");
     const loadingSpinner = document.getElementById("loadingSpinner");
     const profileError = document.getElementById("profileError");
+    const pendingName = localStorage.getItem("pending_posyandu_name")?.trim();
+    const posyanduNameInput = document.getElementById("posyanduName");
+    if (pendingName && posyanduNameInput && !posyanduNameInput.value) {
+      posyanduNameInput.value = pendingName;
+    }
     let currentProfileImageUrl = "";
 
     const resetPreview = () => {

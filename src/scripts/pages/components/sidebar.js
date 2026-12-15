@@ -18,8 +18,8 @@ const Sidebar = {
     return `
       <div class="overlay" id="overlay"></div>
       <nav class="sidebar" id="sidebar" aria-label="Navigasi utama">
-        <a class="sidebar-brand" href="#/dashboard" aria-label="NURTURA Dashboard">
-          <img src="/images/nurtura-logo.svg" alt="NURTURA - Child Growth Monitoring System" />
+        <a class="sidebar-brand" href="#/dashboard" aria-label="Carenest Dashboard">
+          <img src="/images/carenest-logo.svg" alt="Carenest - Child Growth Monitoring System" />
         </a>
         <div class="sidebar-separator"></div>
         <div class="nav-section-label">Menu</div>

@@ -1,5 +1,6 @@
 const pool = require('../config/database');
 const { calculateAgeMonths, calculateHaz, classifyNutrition } = require('../utils/nutrition');
+const { isDateOnly, isFutureDateOnly, parsePositiveInt } = require('../utils/validation');
 
 const createRiwayat = async (req, res) => {
   const userId = req.user.userId;
@@ -9,14 +10,28 @@ const createRiwayat = async (req, res) => {
     tinggi_badan,
     berat_badan,
     umur_bulan: legacyAge,
-    status,
-    predicted_class,
     lingkar_kepala,
     catatan,
-  } = req.body;
+  } = req.body || {};
 
-  if (!anak_id || !tanggal_pemeriksaan || tinggi_badan == null || berat_badan == null) {
+  const anakId = parsePositiveInt(anak_id);
+  const tanggalPemeriksaan = String(tanggal_pemeriksaan || '').trim();
+
+  if (!anakId || !tanggalPemeriksaan || tinggi_badan == null || berat_badan == null) {
     return res.status(400).json({ message: 'Field pemeriksaan belum lengkap' });
+  }
+
+  if (!isDateOnly(tanggalPemeriksaan)) {
+    return res.status(400).json({ message: 'Tanggal pemeriksaan harus berupa tanggal YYYY-MM-DD yang valid.' });
+  }
+  if (isFutureDateOnly(tanggalPemeriksaan)) {
+    return res.status(400).json({ message: 'Tanggal pemeriksaan tidak boleh berada di masa depan.' });
+  }
+
+  const tinggiBadan = Number(tinggi_badan);
+  const beratBadan = Number(berat_badan);
+  if (!Number.isFinite(tinggiBadan) || !Number.isFinite(beratBadan) || tinggiBadan <= 0 || beratBadan <= 0) {
+    return res.status(400).json({ message: 'Tinggi dan berat badan harus berupa angka yang valid.' });
   }
 
   let client;
@@ -25,35 +40,37 @@ const createRiwayat = async (req, res) => {
     await client.query('BEGIN');
     const ownedChild = await client.query(
       `SELECT id, tanggal_lahir, jenis_kelamin FROM status_anak WHERE id = $1 AND user_id = $2 FOR UPDATE`,
-      [anak_id, userId]
+      [anakId, userId]
     );
     if (ownedChild.rowCount === 0) {
       await client.query('ROLLBACK');
       return res.status(404).json({ message: 'Data anak tidak ditemukan' });
     }
     const child = ownedChild.rows[0];
-    const ageMonths = calculateAgeMonths(child.tanggal_lahir, tanggal_pemeriksaan) ?? Number(legacyAge);
+    const ageMonths = calculateAgeMonths(child.tanggal_lahir, tanggalPemeriksaan) ?? Number(legacyAge);
     if (!Number.isFinite(ageMonths) || ageMonths < 0) {
       await client.query('ROLLBACK');
       return res.status(400).json({ message: 'Umur anak tidak dapat dihitung. Lengkapi tanggal lahir anak.' });
     }
-    const haz = calculateHaz(ageMonths, child.jenis_kelamin, tinggi_badan);
+    const haz = calculateHaz(ageMonths, child.jenis_kelamin, tinggiBadan);
+    // Status gizi selalu dihitung di server; nilai kiriman client tidak dipakai
+    // agar riwayat dan snapshot anak tidak bisa saling bertentangan.
     const statusGizi = classifyNutrition(haz);
-    const finalStatus = status || statusGizi;
 
     const result = await client.query(`
       INSERT INTO riwayat_pemeriksaan
       (anak_id, tanggal_pemeriksaan, tinggi_badan, berat_badan, umur_bulan, status, predicted_class, lingkar_kepala, catatan, haz, status_gizi, ml_predicted_class, ml_label)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
       RETURNING *
-    `, [anak_id, tanggal_pemeriksaan, tinggi_badan, berat_badan, ageMonths, finalStatus, null, lingkar_kepala ?? null, catatan ?? null, haz, statusGizi, predicted_class ?? null, null]);
+    `, [anakId, tanggalPemeriksaan, tinggiBadan, beratBadan, ageMonths, statusGizi, null, lingkar_kepala ?? null, catatan ?? null, haz, statusGizi, null, null]);
 
     await client.query(`
       UPDATE status_anak
       SET umur_bulan=$1, tinggi_badan=$2, berat_badan=$3, label=$4, predicted_class=$5,
           last_checkup_at=$6, updated_at=CURRENT_TIMESTAMP
       WHERE id=$7 AND user_id=$8
-    `, [ageMonths, tinggi_badan, berat_badan, statusGizi, predicted_class ?? null, tanggal_pemeriksaan, anak_id, userId]);
+        AND (last_checkup_at IS NULL OR last_checkup_at <= $6)
+    `, [ageMonths, tinggiBadan, beratBadan, statusGizi, null, tanggalPemeriksaan, anakId, userId]);
 
     await client.query('COMMIT');
     res.status(201).json({ message: 'Riwayat pemeriksaan berhasil ditambahkan', data: result.rows[0] });
@@ -69,8 +86,11 @@ const createRiwayat = async (req, res) => {
 };
 
 const getRiwayatByAnakId = async (req, res) => {
-  const { anak_id } = req.params;
+  const anakId = parsePositiveInt(req.params.anak_id);
   const userId = req.user.userId;
+  if (!anakId) {
+    return res.status(400).json({ message: 'ID anak tidak valid' });
+  }
   try {
     const result = await pool.query(
       `SELECT r.*
@@ -78,7 +98,7 @@ const getRiwayatByAnakId = async (req, res) => {
        INNER JOIN status_anak s ON s.id = r.anak_id
        WHERE r.anak_id = $1 AND s.user_id = $2
        ORDER BY r.tanggal_pemeriksaan DESC, r.id DESC`,
-      [anak_id, userId]
+      [anakId, userId]
     );
     res.json({ message: 'Riwayat pemeriksaan berhasil diambil', data: result.rows });
   } catch (error) {
@@ -88,8 +108,11 @@ const getRiwayatByAnakId = async (req, res) => {
 };
 
 const deleteRiwayatById = async (req, res) => {
-  const { id } = req.params;
+  const id = parsePositiveInt(req.params.id);
   const userId = req.user.userId;
+  if (!id) {
+    return res.status(400).json({ message: 'ID riwayat tidak valid' });
+  }
   let client;
   try {
     client = await pool.connect();

@@ -4,7 +4,9 @@ import "../../../styles/dashboard.css";
 import "../../../styles/dashboard-responsive.css";
 import getStatistik from "../../data/statistikApi.js";
 import getStatusAnak from "../../data/statusAnakApi.js";
+import getDashboardSummary from "../../data/dashboardApi.js";
 import Chart from "chart.js/auto";
+import { getOverdueImmunizations } from "../../data/immunizationApi.js";
 
 let chartInstance = null;
 let tahunAktif = "All";
@@ -13,8 +15,22 @@ const labelOrder = ["Normal", "Stunted", "Severely Stunted"];
 
 const labelMappingAPI = {
   Normal: ["Normal"],
-  Stunted: ["Stunting"],
-  "Severely Stunted": ["Berpotensi Stunting"],
+  Stunted: ["Stunted", "Stunting"],
+  "Severely Stunted": ["Severely Stunted", "Berpotensi Stunting"],
+};
+
+// Tanggal kalender dari API berbentuk "YYYY-MM-DD". Parse sebagai tanggal lokal
+// agar tidak bergeser satu hari pada zona waktu tertentu.
+const parseDateOnly = (value) => {
+  if (!value) return null;
+  const raw = String(value).trim();
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) {
+    const parsed = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
 const DashboardPage = {
@@ -40,9 +56,9 @@ const DashboardPage = {
             </div>
           </div>
 
-          <section class="dashboard-hero" aria-label="NURTURA overview">
+          <section class="dashboard-hero" aria-label="Carenest overview">
             <div class="dashboard-hero-copy">
-              <span class="hero-label">NURTURA</span>
+              <span class="hero-label">Carenest</span>
               <h2>Tumbuh sehat, <em>dipantau dengan sederhana.</em></h2>
               <p>Pantau status gizi dan perkembangan anak tanpa harus membaca terlalu banyak informasi sekaligus.</p>
               <div class="hero-actions">
@@ -78,6 +94,19 @@ const DashboardPage = {
               </button>`).join("")}
           </div>
 
+          <section class="dashboard-insights" aria-label="Tindak lanjut">
+            <a class="insight-card insight-warning" href="#/imunisasi">
+              <span class="insight-label">Imunisasi terlambat</span>
+              <strong id="overdue-immunization-count">…</strong>
+              <span class="insight-caption">Lihat dan catat imunisasi</span>
+            </a>
+            <a class="insight-card insight-positive" href="#/jadwal">
+              <span class="insight-label">Kegiatan mendatang</span>
+              <strong id="upcoming-schedule-count">…</strong>
+              <span class="insight-caption">Buka jadwal kegiatan</span>
+            </a>
+          </section>
+
           <div class="chart-container">
             <div class="chart-title">
               <div>
@@ -101,18 +130,25 @@ const DashboardPage = {
 
   async afterRender() {
     const token = localStorage.getItem("token");
-    const [statistik, anakData] = await Promise.all([
+    const [statistik, anakData, summary] = await Promise.all([
       getStatistik(token).catch(() => null),
       getStatusAnak(token).catch(() => []),
+      getDashboardSummary(token).catch(() => null),
     ]);
 
     const safeStatistik = statistik || {};
     const safeAnakData = Array.isArray(anakData) ? anakData : [];
 
+    const overdueCount = document.getElementById("overdue-immunization-count");
+    if (overdueCount) overdueCount.textContent = String(summary?.imunisasi_terlambat ?? 0);
+    const upcomingCount = document.getElementById("upcoming-schedule-count");
+    if (upcomingCount) upcomingCount.textContent = String(summary?.kegiatan_mendatang ?? 0);
+
     const tahunList = Object.keys(safeStatistik).sort().reverse();
     if (!tahunList.includes("All")) tahunList.unshift("All");
 
     const tahunSelect = document.getElementById("tahun-select");
+    if (!tahunSelect) return;
     tahunSelect.innerHTML = "";
     tahunList.forEach((tahun) => {
       const option = document.createElement("option");
@@ -134,8 +170,9 @@ const DashboardPage = {
         const status = box.getAttribute("data-status");
         const targetLabels = labelMappingAPI[status] || [status];
         const filtered = safeAnakData.filter((anak) => {
-          if (!anak.last_checkup_at) return false;
-          const tahunPemeriksaan = new Date(anak.last_checkup_at).getFullYear().toString();
+          const checkupDate = parseDateOnly(anak.last_checkup_at);
+          if (!checkupDate) return false;
+          const tahunPemeriksaan = checkupDate.getFullYear().toString();
           const label = anak.label?.toLowerCase().trim();
           return targetLabels.map((item) => item.toLowerCase().trim()).includes(label) &&
             (tahunAktif === "All" || tahunPemeriksaan === tahunAktif);
@@ -205,15 +242,20 @@ function tampilkanModal(data, status, tahunAktif) {
   const modal = document.getElementById("anak-modal");
   const title = document.getElementById("modal-title");
   const body = document.getElementById("modal-list");
-  const sorted = [...data].sort((a, b) => new Date(b.last_checkup_at) - new Date(a.last_checkup_at));
+  const sorted = [...data].sort((a, b) => {
+    const dateA = parseDateOnly(a.last_checkup_at)?.getTime() || 0;
+    const dateB = parseDateOnly(b.last_checkup_at)?.getTime() || 0;
+    return dateB - dateA;
+  });
   const periodeLabel = tahunAktif === "All" ? "Semua Tahun" : `Tahun ${tahunAktif}`;
 
   title.textContent = `${getLabelDisplay(status)} — ${periodeLabel}`;
   body.innerHTML = sorted.length === 0
     ? `<p class="modal-empty"><em>Tidak ada anak dengan status ini di ${escHtml(periodeLabel)}.</em></p>`
     : sorted.map((anak) => {
-        const tanggal = anak.last_checkup_at
-          ? new Date(anak.last_checkup_at).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
+        const tanggalDate = parseDateOnly(anak.last_checkup_at);
+        const tanggal = tanggalDate
+          ? tanggalDate.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
           : "-";
         return `
         <button
@@ -250,8 +292,8 @@ function closeDashboardModal() {
 
 function getLabelDisplay(label) {
   switch (label) {
-    case "Severely Stunted": return "Berpotensi Stunting";
-    case "Stunted": return "Penderita Stunting";
+    case "Severely Stunted": return "Stunting Berat";
+    case "Stunted": return "Stunting";
     case "Normal": return "Normal";
     default: return label;
   }

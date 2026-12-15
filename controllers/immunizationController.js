@@ -1,4 +1,20 @@
 const pool = require('../config/database');
+const { addMonths } = require('../utils/date');
+const { isDateOnly, parsePositiveInt } = require('../utils/validation');
+
+const IMMUNIZATION_STATUSES = ['belum', 'terjadwal', 'sudah', 'terlambat'];
+
+const normalizeStatus = (value) => {
+  if (value == null || value === '') return null;
+  const status = String(value).trim().toLowerCase();
+  return IMMUNIZATION_STATUSES.includes(status) ? status : undefined;
+};
+
+const normalizeDate = (value) => {
+  if (value == null || value === '') return null;
+  const date = String(value).trim();
+  return isDateOnly(date) ? date : undefined;
+};
 
 const ensureChildOwned = async (client, anakId, userId) => {
   const r = await client.query('SELECT id FROM status_anak WHERE id = $1 AND user_id = $2', [anakId, userId]);
@@ -19,24 +35,22 @@ const getVaccines = async (req, res) => {
 // Ambil status imunisasi per anak; generate baris 'belum' untuk vaksin yang belum ada
 const getChildImmunizations = async (req, res) => {
   const userId = req.user.userId;
-  const { anak_id } = req.params;
+  const anakId = parsePositiveInt(req.params.anak_id);
+  if (!anakId) return res.status(400).json({ message: 'ID anak tidak valid' });
   try {
-    const owned = await pool.query('SELECT id, tanggal_lahir FROM status_anak WHERE id = $1 AND user_id = $2', [anak_id, userId]);
+    const owned = await pool.query('SELECT id, tanggal_lahir FROM status_anak WHERE id = $1 AND user_id = $2', [anakId, userId]);
     if (owned.rowCount === 0) return res.status(404).json({ message: 'Data anak tidak ditemukan' });
 
     const birth = owned.rows[0].tanggal_lahir;
     const vaccines = await pool.query('SELECT * FROM vaccines WHERE aktif = TRUE ORDER BY urutan ASC, id ASC');
     // Insert missing rows
     for (const v of vaccines.rows) {
-      const targetDate = birth ? new Date(new Date(birth).getTime()) : null;
-      if (targetDate) {
-        targetDate.setMonth(targetDate.getMonth() + (v.usia_bulan || 0));
-      }
+      const targetDate = birth ? addMonths(birth, v.usia_bulan || 0) : null;
       await pool.query(
         `INSERT INTO child_immunizations (anak_id, vaccine_id, status, tanggal_target)
          VALUES ($1,$2,'belum',$3)
          ON CONFLICT (anak_id, vaccine_id) DO NOTHING`,
-        [anak_id, v.id, targetDate ? targetDate.toISOString().slice(0, 10) : null]
+        [anakId, v.id, targetDate]
       );
     }
 
@@ -46,7 +60,7 @@ const getChildImmunizations = async (req, res) => {
        JOIN vaccines v ON v.id = ci.vaccine_id
        WHERE ci.anak_id = $1
        ORDER BY v.urutan ASC, v.id ASC`,
-      [anak_id]
+      [anakId]
     );
     res.json({ message: 'Status imunisasi anak berhasil diambil', data: result.rows });
   } catch (err) {
@@ -57,8 +71,18 @@ const getChildImmunizations = async (req, res) => {
 
 const updateImmunization = async (req, res) => {
   const userId = req.user.userId;
-  const { id } = req.params;
-  const { status, tanggal_pemberian, tempat, petugas, batch, catatan } = req.body || {};
+  const id = parsePositiveInt(req.params.id);
+  if (!id) return res.status(400).json({ message: 'ID imunisasi tidak valid' });
+  const body = req.body || {};
+  const status = normalizeStatus(body.status);
+  const tanggalPemberian = normalizeDate(body.tanggal_pemberian);
+  if (status === undefined) {
+    return res.status(400).json({ message: 'Status imunisasi tidak valid' });
+  }
+  if (tanggalPemberian === undefined) {
+    return res.status(400).json({ message: 'Tanggal pemberian harus tanggal YYYY-MM-DD yang valid' });
+  }
+  const { tempat, petugas, batch, catatan } = body;
   try {
     // ownership via child
     const check = await pool.query(
@@ -80,7 +104,7 @@ const updateImmunization = async (req, res) => {
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $7
        RETURNING *`,
-      [status || null, tanggal_pemberian || null, tempat || null, petugas || null, batch || null, catatan || null, id]
+      [status, tanggalPemberian, tempat || null, petugas || null, batch || null, catatan || null, id]
     );
     // Auto mark terlambat? If status belum and target < today, set terlambat on read maybe. Keep simple.
     res.json({ message: 'Status imunisasi berhasil diperbarui', data: result.rows[0] });
@@ -93,18 +117,30 @@ const updateImmunization = async (req, res) => {
 // Catat pemberian imunisasi langsung (by anak+vaccine)
 const recordImmunization = async (req, res) => {
   const userId = req.user.userId;
-  const { anak_id, vaccine_id, status, tanggal_pemberian, tempat, petugas, batch, catatan } = req.body || {};
-  if (!anak_id || !vaccine_id) return res.status(400).json({ message: 'anak_id dan vaccine_id wajib diisi' });
+  const body = req.body || {};
+  const anakId = parsePositiveInt(body.anak_id);
+  const vaccineId = parsePositiveInt(body.vaccine_id);
+  if (!anakId || !vaccineId) return res.status(400).json({ message: 'anak_id dan vaccine_id wajib diisi dengan ID yang valid' });
+
+  const status = normalizeStatus(body.status);
+  const tanggalPemberian = normalizeDate(body.tanggal_pemberian);
+  if (status === undefined) {
+    return res.status(400).json({ message: 'Status imunisasi tidak valid' });
+  }
+  if (tanggalPemberian === undefined) {
+    return res.status(400).json({ message: 'Tanggal pemberian harus tanggal YYYY-MM-DD yang valid' });
+  }
+
+  const { tempat, petugas, batch, catatan } = body;
   try {
-    const owned = await pool.query('SELECT id, tanggal_lahir FROM status_anak WHERE id = $1 AND user_id = $2', [anak_id, userId]);
+    const owned = await pool.query('SELECT id, tanggal_lahir FROM status_anak WHERE id = $1 AND user_id = $2', [anakId, userId]);
     if (owned.rowCount === 0) return res.status(404).json({ message: 'Data anak tidak ditemukan' });
     const birth = owned.rows[0].tanggal_lahir;
     let targetDate = null;
-    const v = await pool.query('SELECT usia_bulan FROM vaccines WHERE id = $1', [vaccine_id]);
-    if (v.rowCount && birth) {
-      const d = new Date(birth);
-      d.setMonth(d.getMonth() + (v.rows[0].usia_bulan || 0));
-      targetDate = d.toISOString().slice(0, 10);
+    const v = await pool.query('SELECT usia_bulan FROM vaccines WHERE id = $1 AND aktif = TRUE', [vaccineId]);
+    if (v.rowCount === 0) return res.status(404).json({ message: 'Vaksin tidak ditemukan' });
+    if (birth) {
+      targetDate = addMonths(birth, v.rows[0].usia_bulan || 0);
     }
     const result = await pool.query(
       `INSERT INTO child_immunizations (anak_id, vaccine_id, status, tanggal_target, tanggal_pemberian, tempat, petugas, batch, catatan)
@@ -118,7 +154,7 @@ const recordImmunization = async (req, res) => {
          catatan = COALESCE(EXCLUDED.catatan, child_immunizations.catatan),
          updated_at = CURRENT_TIMESTAMP
        RETURNING *`,
-      [anak_id, vaccine_id, status || 'sudah', targetDate, tanggal_pemberian || null, tempat || null, petugas || null, batch || null, catatan || null]
+      [anakId, vaccineId, status || 'sudah', targetDate, tanggalPemberian, tempat || null, petugas || null, batch || null, catatan || null]
     );
     res.status(201).json({ message: 'Imunisasi berhasil dicatat', data: result.rows[0] });
   } catch (err) {
@@ -130,19 +166,38 @@ const recordImmunization = async (req, res) => {
 // Daftar anak terlambat imunisasi (target < today dan status belum/terjadwal)
 const getOverdueImmunizations = async (req, res) => {
   const userId = req.user.userId;
-  const role = req.user.role || 'kader';
   try {
-    // kader: own data; admin_puskesmas: all in puskesmas (approx by user_id group) - keep user filter for now
+    // Hitung target dari tanggal lahir + usia vaksin. Baris child_immunizations
+    // mungkin belum pernah dibuat, jadi daftar tidak boleh bergantung pada baris itu.
     const result = await pool.query(
-      `SELECT ci.*, v.nama AS nama_vaksin, v.code, v.usia_bulan, s.nama AS nama_anak, s.user_id
-       FROM child_immunizations ci
-       JOIN vaccines v ON v.id = ci.vaccine_id
-       JOIN status_anak s ON s.id = ci.anak_id
+      `SELECT
+         ci.id,
+         s.id AS anak_id,
+         s.user_id,
+         s.nama AS nama_anak,
+         v.id AS vaccine_id,
+         v.nama AS nama_vaksin,
+         v.code,
+         v.dosis_ke,
+         v.usia_bulan,
+         v.urutan,
+         (s.tanggal_lahir + make_interval(months => v.usia_bulan))::date AS tanggal_target,
+         COALESCE(ci.status, 'belum') AS status,
+         ci.tanggal_pemberian,
+         ci.tempat,
+         ci.petugas,
+         ci.batch,
+         ci.catatan
+       FROM status_anak s
+       CROSS JOIN vaccines v
+       LEFT JOIN child_immunizations ci
+         ON ci.anak_id = s.id AND ci.vaccine_id = v.id
        WHERE s.user_id = $1
-         AND ci.tanggal_target IS NOT NULL
-         AND ci.tanggal_target < CURRENT_DATE
-         AND ci.status IN ('belum','terjadwal')
-       ORDER BY ci.tanggal_target ASC`,
+         AND v.aktif = TRUE
+         AND s.tanggal_lahir IS NOT NULL
+         AND (s.tanggal_lahir + make_interval(months => v.usia_bulan))::date < CURRENT_DATE
+         AND COALESCE(ci.status, 'belum') IN ('belum','terjadwal')
+       ORDER BY tanggal_target ASC, s.nama ASC, v.urutan ASC`,
       [userId]
     );
     res.json({ message: 'Daftar imunisasi terlambat', data: result.rows });

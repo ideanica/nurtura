@@ -6,9 +6,31 @@ import { protectRoute } from "../utils/auth-guard.js";
 
 class App {
   #content = null;
+  #rendering = false;
+  #pendingRender = false;
+
   constructor({ content }) { this.#content = content; }
 
+  // Navigasi cepat tidak boleh menjalankan dua page.afterRender() sekaligus,
+  // karena page lama dapat mengakses elemen DOM yang sudah diganti halaman baru.
   async renderPage() {
+    if (this.#rendering) {
+      this.#pendingRender = true;
+      return;
+    }
+
+    this.#rendering = true;
+    try {
+      do {
+        this.#pendingRender = false;
+        await this.#renderOnce();
+      } while (this.#pendingRender);
+    } finally {
+      this.#rendering = false;
+    }
+  }
+
+  async #renderOnce() {
     const path = getActivePathname();
     const redirectPath = protectRoute(path);
     if (redirectPath) { window.location.hash = redirectPath; return; }

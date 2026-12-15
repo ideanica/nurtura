@@ -7,6 +7,18 @@ const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (char) => (
 
 const normalizeStatus = (label = "") => String(label || "").toLowerCase().trim().replace(/\s+/g, "-");
 
+const parseDateValue = (value) => {
+  if (!value) return null;
+  const raw = String(value).trim();
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) {
+    const parsed = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
+
 const AnakPage = {
   async render() {
     return `
@@ -56,7 +68,8 @@ const AnakPage = {
         const safeLabel = escapeHtml(anak.label || "Belum diperiksa");
         const hasCheckup = Boolean(anak.last_checkup_at || (anak.tinggi_badan != null && anak.berat_badan != null));
         const lastDateValue = anak.last_checkup_at || (hasCheckup ? anak.created_at : null);
-        const date = lastDateValue ? new Date(lastDateValue).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "Belum ada pemeriksaan";
+        const lastDate = parseDateValue(lastDateValue);
+        const date = lastDate ? lastDate.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "Belum ada pemeriksaan";
         const identity = anak.nomor_identitas ? `ID · ${escapeHtml(anak.nomor_identitas)}` : safeGender;
         return `<article class="anak-card" data-id="${escapeHtml(anak.id)}" tabindex="0" role="link" aria-label="Lihat detail ${safeName}">
           <div class="anak-card-top">

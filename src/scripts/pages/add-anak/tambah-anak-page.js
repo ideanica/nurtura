@@ -1,4 +1,5 @@
 import { tambahAnak } from "../../data/anakApi.js";
+import { todayDateOnly } from "../../utils/date.js";
 import "../../../styles/anak.css";
 
 const TambahAnakPage = {
@@ -114,7 +115,7 @@ const TambahAnakPage = {
     const formMessage = document.getElementById("formMessage");
     const birthDate = document.getElementById("tanggal_lahir");
 
-    birthDate.max = new Date().toISOString().slice(0, 10);
+    birthDate.max = todayDateOnly();
     document.getElementById("cancelTambah").addEventListener("click", () => { window.location.hash = "/anak"; });
 
     fotoInput.addEventListener("change", async () => {

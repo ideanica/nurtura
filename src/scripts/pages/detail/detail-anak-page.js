@@ -1,4 +1,5 @@
 import DetailAnakPresenter from "./detail-anak-presenter.js";
+import { todayDateOnly } from "../../utils/date.js";
 import "../../../styles/detail-anak.css";
 
 const esc = (value = "") => String(value ?? "").replace(/[&<>'"]/g, (char) => ({
@@ -33,12 +34,13 @@ const DetailAnakPage = {
     }
 
     try {
-      const [child, history] = await Promise.all([
+      const [child, history, imunisasi] = await Promise.all([
         DetailAnakPresenter.fetchDetailAnak(token, anakId),
         DetailAnakPresenter.fetchRiwayat(token, anakId),
+        DetailAnakPresenter.fetchImunisasi(token, anakId).catch(() => []),
       ]);
       const latest = history[0] || null;
-      this._renderDetail(container, child, history, latest);
+      this._renderDetail(container, child, history, latest, imunisasi || []);
       this._bindActions({ token, anakId, child });
     } catch (error) {
       container.innerHTML = `<div class="detail-state error-state"><strong>Data gagal dimuat</strong><p>${esc(error.message || "Terjadi kesalahan saat mengambil data anak.")}</p><div><button class="btn-back" id="backButton">Kembali</button><button class="btn-warning" id="retryButton">Coba lagi</button></div></div>`;
@@ -47,9 +49,18 @@ const DetailAnakPage = {
     }
   },
 
-  _renderDetail(container, child, history, latest) {
+  _renderDetail(container, child, history, latest, imunisasi = []) {
     const currentStatus = latest?.status || child.label || "Belum diperiksa";
     const initial = esc(child.nama || "?").charAt(0).toUpperCase();
+    const completedImmunizations = imunisasi.filter((item) => item.status === "sudah").length;
+    const immunizationRows = imunisasi.length ? imunisasi.map((item) => `
+      <tr>
+        <td data-label="Vaksin"><strong>${esc(item.nama_vaksin || item.code || "-")}</strong></td>
+        <td data-label="Target">${esc(formatDate(item.tanggal_target))}</td>
+        <td data-label="Status"><span class="status ${statusClass(item.status)}">${esc(item.status || "belum")}</span></td>
+        <td data-label="Diberikan">${esc(formatDate(item.tanggal_pemberian))}</td>
+      </tr>`).join("") : `
+      <tr class="history-empty-row"><td colspan="4"><strong>Belum ada jadwal imunisasi</strong><span>Lengkapi tanggal lahir anak untuk menghitung target imunisasi.</span></td></tr>`;
     const historyRows = history.length ? history.map((item) => `
       <tr>
         <td data-label="Tanggal"><strong>${esc(formatDate(item.tanggal_pemeriksaan))}</strong></td>
@@ -100,6 +111,16 @@ const DetailAnakPage = {
           <div class="metric-card"><span>Berat badan</span><strong>${esc(latest.berat_badan)} <small>kg</small></strong></div>
           <div class="metric-card"><span>Lingkar kepala</span><strong>${latest.lingkar_kepala == null ? "-" : esc(latest.lingkar_kepala)} <small>${latest.lingkar_kepala == null ? "" : "cm"}</small></strong></div>
         </div>` : `<div class="checkup-empty"><div><strong>Belum ada pemeriksaan untuk ${esc(child.nama)}.</strong><p>Identitas anak sudah tersimpan. Tambahkan tinggi dan berat badan saat pemeriksaan pertama dilakukan.</p></div><button id="addCheckupEmptyButton" class="btn-primary" type="button">+ Tambah pemeriksaan pertama</button></div>`}
+      </section>
+
+      <section class="history-section immunization-section">
+        <div class="section-heading-row"><div><span class="eyebrow">Imunisasi</span><h2>Status imunisasi</h2></div><small>${completedImmunizations} dari ${imunisasi.length} selesai</small></div>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead><tr><th>Vaksin</th><th>Target</th><th>Status</th><th>Diberikan</th></tr></thead>
+            <tbody>${immunizationRows}</tbody>
+          </table>
+        </div>
       </section>
 
       <section class="history-section">
@@ -163,7 +184,7 @@ const DetailAnakPage = {
           <label class="dialog-field"><span>Lingkar kepala (cm)</span><input type="number" step="0.1" min="20" max="80" name="lingkar_kepala" placeholder="Opsional" /></label>
           <label class="dialog-field dialog-wide"><span>Catatan pemeriksaan</span><textarea name="catatan" placeholder="Contoh: nafsu makan baik, kontrol kembali bulan depan"></textarea></label>
         </div>
-        <p class="checkup-note">Umur saat pemeriksaan dihitung otomatis dari tanggal lahir. Status pertumbuhan dihitung oleh model NURTURA setelah data disimpan.</p>
+        <p class="checkup-note">Umur saat pemeriksaan dihitung otomatis dari tanggal lahir. Status pertumbuhan dihitung oleh model Carenest setelah data disimpan.</p>
         <p id="checkupMessage" class="dialog-message" aria-live="polite"></p>
         <div class="dialog-actions"><button type="button" class="btn-secondary" id="cancelCheckup">Batal</button><button type="submit" class="btn-primary save-action" id="saveCheckup"><span>Simpan Pemeriksaan</span></button></div>
       </form>
@@ -185,7 +206,7 @@ const DetailAnakPage = {
         : `<span>${idleText}</span>`;
     };
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayDateOnly();
     const checkupDate = document.getElementById("tanggalPemeriksaan");
     if (checkupDate) {
       checkupDate.value = today;

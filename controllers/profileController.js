@@ -46,7 +46,15 @@ const getProfile = async (req, res) => {
 const createProfile = async (req, res) => {
   try {
     const userId = req.user.userId;
-    const { nama_posyandu, alamat, desa_kelurahan, foto_url, deskripsi } = req.body;
+    const body = req.body || {};
+    const namaPosyandu = String(body.nama_posyandu || '').trim();
+    if (!namaPosyandu) {
+      return res.status(400).json({ message: 'Nama Posyandu wajib diisi' });
+    }
+    const alamat = body.alamat == null ? null : String(body.alamat).trim() || null;
+    const desaKelurahan = body.desa_kelurahan == null ? null : String(body.desa_kelurahan).trim() || null;
+    const deskripsi = body.deskripsi == null ? null : String(body.deskripsi).trim() || null;
+    const fotoUrl = body.foto_url || null;
     await ensureProfileSchema();
 
     const existing = await pool.query(
@@ -61,14 +69,7 @@ const createProfile = async (req, res) => {
       `INSERT INTO posyandu_profile (user_id, nama_posyandu, alamat, desa_kelurahan, foto_url, deskripsi)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING *`,
-      [
-        userId,
-        nama_posyandu,
-        alamat,
-        desa_kelurahan?.trim() || null,
-        foto_url || null,
-        deskripsi || null,
-      ]
+      [userId, namaPosyandu, alamat, desaKelurahan, fotoUrl, deskripsi]
     );
 
     res.status(201).json({ message: '✅ Profil berhasil dibuat', data: result.rows[0] });
@@ -78,30 +79,53 @@ const createProfile = async (req, res) => {
   }
 };
 
-// PUT - Update profil posyandu
+// PUT - Update profil posyandu. Hanya field yang dikirim yang diubah agar
+// permintaan parsial tidak menghapus data yang sudah ada.
 const updateProfile = async (req, res) => {
   try {
     const userId = req.user.userId;
-    const { nama_posyandu, alamat, desa_kelurahan, foto_url, deskripsi } = req.body;
+    const body = req.body || {};
     await ensureProfileSchema();
 
+    const fields = [];
+    const params = [];
+
+    const pushField = (column, value) => {
+      params.push(value);
+      fields.push(`${column} = $${params.length}`);
+    };
+
+    if (Object.prototype.hasOwnProperty.call(body, 'nama_posyandu')) {
+      const nama = String(body.nama_posyandu || '').trim();
+      if (!nama) {
+        return res.status(400).json({ message: 'Nama Posyandu tidak boleh kosong' });
+      }
+      pushField('nama_posyandu', nama);
+    }
+    if (Object.prototype.hasOwnProperty.call(body, 'alamat')) {
+      pushField('alamat', body.alamat == null ? null : String(body.alamat).trim() || null);
+    }
+    if (Object.prototype.hasOwnProperty.call(body, 'desa_kelurahan')) {
+      pushField('desa_kelurahan', body.desa_kelurahan == null ? null : String(body.desa_kelurahan).trim() || null);
+    }
+    if (Object.prototype.hasOwnProperty.call(body, 'foto_url')) {
+      pushField('foto_url', body.foto_url || null);
+    }
+    if (Object.prototype.hasOwnProperty.call(body, 'deskripsi')) {
+      pushField('deskripsi', body.deskripsi == null ? null : String(body.deskripsi).trim() || null);
+    }
+
+    if (fields.length === 0) {
+      return res.status(400).json({ message: 'Tidak ada data profil yang dikirim untuk diperbarui' });
+    }
+
+    params.push(userId);
     const result = await pool.query(
       `UPDATE posyandu_profile
-       SET nama_posyandu = $1,
-           alamat = $2,
-           desa_kelurahan = $3,
-           foto_url = $4,
-           deskripsi = $5
-       WHERE user_id = $6
+       SET ${fields.join(', ')}
+       WHERE user_id = $${params.length}
        RETURNING *`,
-      [
-        nama_posyandu,
-        alamat,
-        desa_kelurahan?.trim() || null,
-        foto_url || null,
-        deskripsi || null,
-        userId,
-      ]
+      params
     );
 
     if (result.rowCount === 0) {

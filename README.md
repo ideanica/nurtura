@@ -1,6 +1,6 @@
-# SMART - Stunting Monitoring Alert Response Tools
+# Carenest - Child Growth Monitoring System
 
-SMART sekarang menggunakan **single-project architecture**. Frontend, backend API, dan runtime model ML berada dalam satu project Node dan memakai satu `package.json`.
+Carenest sekarang menggunakan **single-project architecture**. Frontend, backend API, dan runtime model ML berada dalam satu project Node dan memakai satu `package.json`.
 
 ## Struktur
 
@@ -81,6 +81,8 @@ Request ke `/` ditulis ulang ke `/index.html`, sehingga halaman SPA disajikan da
    - `DATABASE_SSL`: gunakan `true` untuk database cloud; gunakan `false` hanya jika server database tidak mendukung SSL.
    - `PG_POOL_MAX`: opsional, default `5` koneksi per instance.
    - `ML_MODEL_URL`: opsional; jika kosong, model lokal akan digunakan.
+   - `CORS_ORIGIN`: opsional; daftar origin frontend yang diizinkan (dipisahkan koma). Jika kosong, API menerima semua origin seperti sebelumnya.
+   - `AUTH_RATE_LIMIT_MAX`: opsional; batas percobaan login/register per IP per 15 menit, default `30`.
 
 4. Jalankan migrasi satu kali dengan environment production yang sesuai:
 

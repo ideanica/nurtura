@@ -10,8 +10,10 @@ const pageMeta = () => {
     "/profile-posyandu": ["Profil Posyandu", "Identitas fasilitas layanan"],
     "/report": ["Laporan", "Rekap pemantauan anak"],
     "/riwayat": ["Riwayat", "Pemeriksaan anak"],
+    "/jadwal": ["Jadwal Kegiatan", "Agenda Posyandu"],
+    "/imunisasi": ["Imunisasi", "Status imunisasi anak"],
   };
-  return pages[path] || ["NURTURA", "Child Growth Monitoring System"];
+  return pages[path] || ["Carenest", "Child Growth Monitoring System"];
 };
 
 const Header = {
@@ -24,8 +26,8 @@ const Header = {
             <span></span><span></span><span></span>
           </button>
           <button class="header-mobile-brand" type="button" aria-label="Ke dashboard">
-            <img src="/images/nurtura-mark.svg" alt="" />
-            <span>NURTURA</span>
+            <img src="/images/carenest-mark.svg" alt="" />
+            <span>Carenest</span>
           </button>
           <div class="header-page-context" aria-live="polite">
             <strong>${title}</strong>

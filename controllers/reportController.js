@@ -1,8 +1,25 @@
 const pool = require('../config/database');
+const { isDateOnly } = require('../utils/validation');
+
+// Cegah formula injection saat file CSV dibuka di spreadsheet.
+const sanitizeCsvValue = (value) => {
+  const text = String(value);
+  const trimmed = text.trimStart();
+  if (/^[=@\t\r]/.test(trimmed) || /^-[A-Za-z]/.test(trimmed) || /^\+[A-Za-z]/.test(trimmed)) {
+    return `'${text}`;
+  }
+  return text;
+};
 
 const getReportPemeriksaan = async (req, res) => {
   const userId = req.user.userId;
   const { from, to, status, format } = req.query;
+  if (from && !isDateOnly(String(from))) {
+    return res.status(400).json({ message: 'Parameter from harus tanggal YYYY-MM-DD yang valid.' });
+  }
+  if (to && !isDateOnly(String(to))) {
+    return res.status(400).json({ message: 'Parameter to harus tanggal YYYY-MM-DD yang valid.' });
+  }
   try {
     const params = [userId];
     let where = 'WHERE s.user_id = $1';
@@ -27,8 +44,8 @@ const getReportPemeriksaan = async (req, res) => {
       const rows = result.rows.map((r) => header.map((h) => {
         const v = r[h];
         if (v == null) return '';
-        const s = String(v);
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        const s = sanitizeCsvValue(v);
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       }).join(','));
       const csv = [header.join(','), ...rows].join('\n');
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
@@ -56,10 +73,15 @@ const getDashboardSummary = async (req, res) => {
     );
     const overdue = await pool.query(
       `SELECT COUNT(*)::int AS jumlah
-       FROM child_immunizations ci
-       JOIN status_anak s ON s.id = ci.anak_id
-       WHERE s.user_id = $1 AND ci.tanggal_target IS NOT NULL
-         AND ci.tanggal_target < CURRENT_DATE AND ci.status IN ('belum','terjadwal')`,
+       FROM status_anak s
+       CROSS JOIN vaccines v
+       LEFT JOIN child_immunizations ci
+         ON ci.anak_id = s.id AND ci.vaccine_id = v.id
+       WHERE s.user_id = $1
+         AND v.aktif = TRUE
+         AND s.tanggal_lahir IS NOT NULL
+         AND (s.tanggal_lahir + make_interval(months => v.usia_bulan))::date < CURRENT_DATE
+         AND COALESCE(ci.status, 'belum') IN ('belum','terjadwal')`,
       [userId]
     );
     const upcoming = await pool.query(

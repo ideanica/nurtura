@@ -1,4 +1,4 @@
-/* Final NURTURA compatibility layer. Core styling lives in page-specific styles and styles.css. */
+/* Final Carenest compatibility layer. Core styling lives in page-specific styles and styles.css. */
 html,body{background:var(--canvas)!important;color:var(--ink)!important}
 body{font-family:Inter,"Segoe UI",Arial,sans-serif!important}
 .main-content,.legacy-dashboard-layout,.main-content-anak{background:var(--canvas)!important}
@@ -7,7 +7,7 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif!important}
 /*
  * Global button system
  * Bootstrap-like proportions: normal text weight, roomy padding, modest radius,
- * and consistent control height across every NURTURA page.
+ * and consistent control height across every Carenest page.
  */
 button:not(.toggle-password):not(.dialog-x):not(#mobile-nav-toggle):not(.mobile-nav-toggle):not(.icon-button),
 .btn-primary,

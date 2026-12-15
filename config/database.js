@@ -1,6 +1,11 @@
 require('dotenv').config();
 
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// Kolom DATE (OID 1082) harus tetap berupa string "YYYY-MM-DD".
+// Jika diubah menjadi objek Date, nilainya bergeser satu hari saat diserialisasi
+// ke JSON pada server yang timezone-nya bukan UTC.
+types.setTypeParser(1082, (value) => value);
 
 if (!process.env.DATABASE_URL) {
   throw new Error(

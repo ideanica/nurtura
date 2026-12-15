@@ -1,5 +1,6 @@
 const pool = require('../config/database');
 const { calculateAgeMonths, calculateHaz, classifyNutrition } = require('../utils/nutrition');
+const { isDateOnly, isFutureDateOnly, parsePositiveInt } = require('../utils/validation');
 let tf = null;
 let model = null;
 let modelPromise = null;
@@ -87,6 +88,18 @@ const predictData = async (req, res) => {
     });
   }
 
+  const anakId = parsePositiveInt(anak_id);
+  const tanggalPemeriksaan = String(tanggal_pemeriksaan).trim();
+  if (!anakId) {
+    return res.status(400).json({ message: 'ID anak tidak valid.' });
+  }
+  if (!isDateOnly(tanggalPemeriksaan)) {
+    return res.status(400).json({ message: 'Tanggal pemeriksaan harus berupa tanggal YYYY-MM-DD yang valid.' });
+  }
+  if (isFutureDateOnly(tanggalPemeriksaan)) {
+    return res.status(400).json({ message: 'Tanggal pemeriksaan tidak boleh berada di masa depan.' });
+  }
+
   let inputTensor;
   let prediction;
   let client;
@@ -94,14 +107,14 @@ const predictData = async (req, res) => {
   try {
     const childResult = await pool.query(
       'SELECT * FROM status_anak WHERE id = $1 AND user_id = $2',
-      [anak_id, userId]
+      [anakId, userId]
     );
     if (!childResult.rows.length) {
       return res.status(404).json({ message: 'Data anak tidak ditemukan.' });
     }
 
     const child = childResult.rows[0];
-    const calculatedAge = calculateAgeMonths(child.tanggal_lahir, tanggal_pemeriksaan);
+    const calculatedAge = calculateAgeMonths(child.tanggal_lahir, tanggalPemeriksaan);
     const fallbackAge = legacyAge == null || legacyAge === '' ? null : Number(legacyAge);
     const ageMonths = calculatedAge ?? fallbackAge;
     if (!Number.isFinite(ageMonths) || ageMonths < 0) {
@@ -153,8 +166,8 @@ const predictData = async (req, res) => {
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
       RETURNING *
     `, [
-      anak_id,
-      tanggal_pemeriksaan,
+      anakId,
+      tanggalPemeriksaan,
       height,
       weight,
       ageMonths,
@@ -178,7 +191,8 @@ const predictData = async (req, res) => {
           last_checkup_at = $6,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $7 AND user_id = $8
-    `, [ageMonths, height, weight, predictedClass, statusGizi, tanggal_pemeriksaan, anak_id, userId]);
+        AND (last_checkup_at IS NULL OR last_checkup_at <= $6)
+    `, [ageMonths, height, weight, predictedClass, statusGizi, tanggalPemeriksaan, anakId, userId]);
 
     await client.query('COMMIT');
 
