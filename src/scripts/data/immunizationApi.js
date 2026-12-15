@@ -11,10 +11,38 @@ async function readJson(response, fallback) {
   return data;
 }
 
-export async function getVaccines(token) {
-  const response = await fetch(`${BASE_URL}/api/vaccines`, { headers: { Authorization: `Bearer ${token}` } });
+export async function getVaccines(token, includeInactive = false) {
+  const query = includeInactive ? '?includeInactive=true' : '';
+  const response = await fetch(`${BASE_URL}/api/vaccines${query}`, { headers: { Authorization: `Bearer ${token}` } });
   const result = await readJson(response, 'Gagal mengambil vaksin');
   return result.data || [];
+}
+
+export async function createVaccine(token, payload) {
+  const response = await fetch(`${BASE_URL}/api/vaccines`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+  return readJson(response, 'Gagal membuat vaksin');
+}
+
+export async function updateVaccine(token, id, payload) {
+  const response = await fetch(`${BASE_URL}/api/vaccines/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+  return readJson(response, 'Gagal memperbarui vaksin');
+}
+
+export async function deleteVaccine(token, id) {
+  const response = await fetch(`${BASE_URL}/api/vaccines/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const result = await readJson(response, 'Gagal menghapus vaksin');
+  return result;
 }
 
 export async function getChildImmunizations(token, anakId) {
@@ -38,4 +66,4 @@ export async function getOverdueImmunizations(token) {
   return result.data || [];
 }
 
-export default { getVaccines, getChildImmunizations, recordImmunization, getOverdueImmunizations };
+export default { getVaccines, createVaccine, updateVaccine, deleteVaccine, getChildImmunizations, recordImmunization, getOverdueImmunizations };

@@ -41,7 +41,7 @@ const ImmunizationPage = {
               <label class="dialog-field" for="immAnak"><span>Anak *</span><select id="immAnak" name="anak_id" required><option value="">Pilih anak</option></select></label>
               <label class="dialog-field" for="immVaksin"><span>Vaksin *</span><select id="immVaksin" name="vaccine_id" required><option value="">Pilih vaksin</option></select></label>
               <label class="dialog-field" for="immTanggal"><span>Tanggal pemberian *</span><input type="date" id="immTanggal" name="tanggal_pemberian" required /></label>
-              <label class="dialog-field" for="immTempat"><span>Tempat pemberian</span><input type="text" id="immTempat" name="tempat" placeholder="Contoh: Posyandu Melati" maxlength="150" /></label>
+              <label class="dialog-field" for="immTempat"><span>Tempat pemberian</span><input type="text" id="immTempat" name="tempat" placeholder="Contoh: Klinik Anak Melati" maxlength="150" /></label>
             </div>
             <p id="immMessage" class="dialog-message" role="alert" aria-live="polite"></p>
             <div class="dialog-actions">

@@ -7,11 +7,12 @@ import TambahAnakPage from "../pages/add-anak/tambah-anak-page.js";
 import DetailAnakPage from "../pages/detail/detail-anak-page.js";
 import ReportPage from "../pages/report/report-page.js"; // ✅ Tambahkan ini
 import RiwayatPage from "../pages/riwayat-pemeriksaan-anak/RiwayatPage.js";
-import ProfilePosyanduPage from "../pages/profile-posyandu/profile-posyandu-page.js";
+import ProfileKlinikAnakPage from "../pages/profile-klinik-anak/profile-klinik-anak-page.js";
 import SchedulePage from "../pages/schedule/schedule-page.js";
 import ImmunizationPage from "../pages/immunization/immunization-page.js";
 import WelcomePage from "../pages/welcome/welcome-page.js";
-import CreateProfilePosyanduPage from "../pages/profile-posyandu/create-profile-posyandu-page.js";
+import CreateProfileKlinikAnakPage from "../pages/create-profile-klinik-anak/create-profile-klinik-anak-page.js";
+import ManageVaccinesPage from "../pages/manage-vaccines/manage-vaccines-page.js";
 
 const routes = {
   "/login": LoginPage,
@@ -23,11 +24,12 @@ const routes = {
   "/tambah-anak": TambahAnakPage, // ✅ Tambahkan ini
   "/detail-anak": DetailAnakPage,
   "/riwayat": RiwayatPage, // ✅ Tambahkan ini
-  "/profile-posyandu": ProfilePosyanduPage,
+  "/profile-klinik-anak": ProfileKlinikAnakPage,
   "/jadwal": SchedulePage,
   "/imunisasi": ImmunizationPage,
   "/welcome": WelcomePage,
-  "/buat-profile": CreateProfilePosyanduPage, // ✅ Tambahkan ini
+  "/buat-klinik-anak": CreateProfileKlinikAnakPage, // ✅ Tambahkan ini
+  "/kelola-vaksin": ManageVaccinesPage, // ✅ Tambahkan ini
 };
 
 export default routes;

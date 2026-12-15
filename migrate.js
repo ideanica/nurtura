@@ -59,7 +59,7 @@ async function migrate({ closePool = true } = {}) {
       ADD COLUMN IF NOT EXISTS alamat TEXT,
       ADD COLUMN IF NOT EXISTS no_telepon_orang_tua VARCHAR(30),
       ADD COLUMN IF NOT EXISTS tanggal_lahir DATE,
-      ADD COLUMN IF NOT EXISTS posyandu VARCHAR(100),
+      ADD COLUMN IF NOT EXISTS klinik_anak_id INTEGER,
       ADD COLUMN IF NOT EXISTS foto_url TEXT,
       ADD COLUMN IF NOT EXISTS last_checkup_at DATE,
       ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
@@ -197,25 +197,25 @@ async function migrate({ closePool = true } = {}) {
     `);
 
     await pool.query(`
-      CREATE TABLE IF NOT EXISTS posyandu_profile (
+      CREATE TABLE IF NOT EXISTS klinik_anak_profile (
         id SERIAL PRIMARY KEY,
         user_id INTEGER UNIQUE REFERENCES admin(id) ON DELETE CASCADE,
-        nama_posyandu VARCHAR(100),
+        nama_klinik_anak VARCHAR(100),
         alamat TEXT
       );
     `);
 
     await pool.query(`
-      ALTER TABLE posyandu_profile
+      ALTER TABLE klinik_anak_profile
       ADD COLUMN IF NOT EXISTS foto_url TEXT,
       ADD COLUMN IF NOT EXISTS deskripsi TEXT,
       ADD COLUMN IF NOT EXISTS desa_kelurahan VARCHAR(150);
     `);
 
     await pool.query(`
-      CREATE TABLE IF NOT EXISTS posyandu_user (
+      CREATE TABLE IF NOT EXISTS klinik_anak_user (
         id SERIAL PRIMARY KEY,
-        nama_posyandu VARCHAR(100) NOT NULL,
+        nama_klinik_anak VARCHAR(100) NOT NULL,
         alamat TEXT,
         username VARCHAR(100) NOT NULL UNIQUE,
         password TEXT NOT NULL
@@ -225,9 +225,9 @@ async function migrate({ closePool = true } = {}) {
     // --- RBAC dasar: role + organisasi pada user master (admin) ---
     await pool.query(`
       ALTER TABLE admin
-      ADD COLUMN IF NOT EXISTS role VARCHAR(40) NOT NULL DEFAULT 'kader',
+      ADD COLUMN IF NOT EXISTS role VARCHAR(40) NOT NULL DEFAULT 'tenaga_klinik',
       ADD COLUMN IF NOT EXISTS puskesmas_id INTEGER,
-      ADD COLUMN IF NOT EXISTS posyandu_id INTEGER,
+      ADD COLUMN IF NOT EXISTS klinik_anak_id INTEGER,
       ADD COLUMN IF NOT EXISTS nama_lengkap VARCHAR(255),
       ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
     `);
@@ -242,7 +242,7 @@ async function migrate({ closePool = true } = {}) {
     `);
 
     await pool.query(`
-      CREATE TABLE IF NOT EXISTS posyandu (
+      CREATE TABLE IF NOT EXISTS klinik_anak (
         id SERIAL PRIMARY KEY,
         puskesmas_id INTEGER REFERENCES puskesmas(id) ON DELETE SET NULL,
         nama VARCHAR(255) NOT NULL,
@@ -255,10 +255,10 @@ async function migrate({ closePool = true } = {}) {
       DO $$
       BEGIN
         IF NOT EXISTS (
-          SELECT 1 FROM pg_constraint WHERE conname = 'admin_posyandu_id_fkey'
+          SELECT 1 FROM pg_constraint WHERE conname = 'admin_klinik_anak_id_fkey'
         ) THEN
           ALTER TABLE admin
-          ADD CONSTRAINT admin_posyandu_id_fkey FOREIGN KEY (posyandu_id) REFERENCES posyandu(id) ON DELETE SET NULL;
+          ADD CONSTRAINT admin_klinik_anak_id_fkey FOREIGN KEY (klinik_anak_id) REFERENCES klinik_anak(id) ON DELETE SET NULL;
         END IF;
         IF NOT EXISTS (
           SELECT 1 FROM pg_constraint WHERE conname = 'admin_puskesmas_id_fkey'
@@ -269,10 +269,10 @@ async function migrate({ closePool = true } = {}) {
       END $$;
     `);
 
-    // --- Anak terikat ke posyandu/puskesmas (opsional) ---
+    // --- Anak terikat ke klinik_anak/puskesmas (opsional) ---
     await pool.query(`
       ALTER TABLE status_anak
-      ADD COLUMN IF NOT EXISTS posyandu_id INTEGER REFERENCES posyandu(id) ON DELETE SET NULL,
+      ADD COLUMN IF NOT EXISTS klinik_anak_id INTEGER REFERENCES klinik_anak(id) ON DELETE SET NULL,
       ADD COLUMN IF NOT EXISTS puskesmas_id INTEGER REFERENCES puskesmas(id) ON DELETE SET NULL;
     `);
 
@@ -319,17 +319,17 @@ async function migrate({ closePool = true } = {}) {
       );
     `);
 
-    // --- Jadwal kegiatan (hari Posyandu / hari suntik) ---
+    // --- Jadwal kegiatan (hari Klinik Anak / hari suntik) ---
     await pool.query(`
       CREATE TABLE IF NOT EXISTS schedules (
         id SERIAL PRIMARY KEY,
         user_id INTEGER REFERENCES admin(id) ON DELETE CASCADE,
         puskesmas_id INTEGER REFERENCES puskesmas(id) ON DELETE SET NULL,
-        posyandu_id INTEGER REFERENCES posyandu(id) ON DELETE SET NULL,
+        klinik_anak_id INTEGER REFERENCES klinik_anak(id) ON DELETE SET NULL,
         tanggal DATE NOT NULL,
         waktu_mulai TIME,
         waktu_selesai TIME,
-        jenis VARCHAR(60) NOT NULL DEFAULT 'Posyandu rutin',
+        jenis VARCHAR(60) NOT NULL DEFAULT 'Klinik Anak',
         judul VARCHAR(255),
         lokasi VARCHAR(255),
         petugas VARCHAR(255),

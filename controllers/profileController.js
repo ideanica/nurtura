@@ -4,14 +4,14 @@ const pool = require('../config/database');
 // Pastikan schema minimum tersedia sebelum endpoint profil membaca/menulis data.
 const ensureProfileSchema = async () => {
   await pool.query(`
-    ALTER TABLE posyandu_profile
+    ALTER TABLE klinik_anak_profile
     ADD COLUMN IF NOT EXISTS desa_kelurahan VARCHAR(150),
     ADD COLUMN IF NOT EXISTS foto_url TEXT,
     ADD COLUMN IF NOT EXISTS deskripsi TEXT;
   `);
 };
 
-// GET - Ambil profil posyandu user yang login
+// GET - Ambil profil Klinik Anak user yang login
 const getProfile = async (req, res) => {
   try {
     const userId = req.user.userId;
@@ -19,7 +19,7 @@ const getProfile = async (req, res) => {
 
     const result = await pool.query(
       `SELECT p.*, a.username
-       FROM posyandu_profile p
+       FROM klinik_anak_profile p
        INNER JOIN admin a ON a.id = p.user_id
        WHERE p.user_id = $1`,
       [userId]
@@ -27,7 +27,7 @@ const getProfile = async (req, res) => {
 
     if (result.rows.length === 0) {
       return res.status(200).json({
-        message: 'Belum ada profil posyandu',
+        message: 'Belum ada profil Klinik Anak',
         data: null
       });
     }
@@ -42,14 +42,14 @@ const getProfile = async (req, res) => {
   }
 };
 
-// POST - Buat profil posyandu baru
+// POST - Buat profil Klinik Anak baru
 const createProfile = async (req, res) => {
   try {
     const userId = req.user.userId;
     const body = req.body || {};
-    const namaPosyandu = String(body.nama_posyandu || '').trim();
-    if (!namaPosyandu) {
-      return res.status(400).json({ message: 'Nama Posyandu wajib diisi' });
+    const namaKlinikAnak = String(body.nama_klinik_anak || '').trim();
+    if (!namaKlinikAnak) {
+      return res.status(400).json({ message: 'Nama Klinik Anak wajib diisi' });
     }
     const alamat = body.alamat == null ? null : String(body.alamat).trim() || null;
     const desaKelurahan = body.desa_kelurahan == null ? null : String(body.desa_kelurahan).trim() || null;
@@ -58,7 +58,7 @@ const createProfile = async (req, res) => {
     await ensureProfileSchema();
 
     const existing = await pool.query(
-      'SELECT * FROM posyandu_profile WHERE user_id = $1',
+      'SELECT * FROM klinik_anak_profile WHERE user_id = $1',
       [userId]
     );
     if (existing.rows.length > 0) {
@@ -66,10 +66,10 @@ const createProfile = async (req, res) => {
     }
 
     const result = await pool.query(
-      `INSERT INTO posyandu_profile (user_id, nama_posyandu, alamat, desa_kelurahan, foto_url, deskripsi)
+      `INSERT INTO klinik_anak_profile (user_id, nama_klinik_anak, alamat, desa_kelurahan, foto_url, deskripsi)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING *`,
-      [userId, namaPosyandu, alamat, desaKelurahan, fotoUrl, deskripsi]
+      [userId, namaKlinikAnak, alamat, desaKelurahan, fotoUrl, deskripsi]
     );
 
     res.status(201).json({ message: '✅ Profil berhasil dibuat', data: result.rows[0] });
@@ -79,7 +79,7 @@ const createProfile = async (req, res) => {
   }
 };
 
-// PUT - Update profil posyandu. Hanya field yang dikirim yang diubah agar
+// PUT - Update profil Klinik Anak. Hanya field yang dikirim yang diubah agar
 // permintaan parsial tidak menghapus data yang sudah ada.
 const updateProfile = async (req, res) => {
   try {
@@ -95,12 +95,12 @@ const updateProfile = async (req, res) => {
       fields.push(`${column} = $${params.length}`);
     };
 
-    if (Object.prototype.hasOwnProperty.call(body, 'nama_posyandu')) {
-      const nama = String(body.nama_posyandu || '').trim();
+    if (Object.prototype.hasOwnProperty.call(body, 'nama_klinik_anak')) {
+      const nama = String(body.nama_klinik_anak || '').trim();
       if (!nama) {
-        return res.status(400).json({ message: 'Nama Posyandu tidak boleh kosong' });
+        return res.status(400).json({ message: 'Nama Klinik Anak tidak boleh kosong' });
       }
-      pushField('nama_posyandu', nama);
+      pushField('nama_klinik_anak', nama);
     }
     if (Object.prototype.hasOwnProperty.call(body, 'alamat')) {
       pushField('alamat', body.alamat == null ? null : String(body.alamat).trim() || null);
@@ -121,7 +121,7 @@ const updateProfile = async (req, res) => {
 
     params.push(userId);
     const result = await pool.query(
-      `UPDATE posyandu_profile
+      `UPDATE klinik_anak_profile
        SET ${fields.join(', ')}
        WHERE user_id = $${params.length}
        RETURNING *`,
@@ -129,7 +129,7 @@ const updateProfile = async (req, res) => {
     );
 
     if (result.rowCount === 0) {
-      return res.status(404).json({ message: 'Profil Posyandu tidak ditemukan' });
+      return res.status(404).json({ message: 'Profil Klinik Anak tidak ditemukan' });
     }
 
     res.json({ message: '✅ Profil berhasil diperbarui', data: result.rows[0] });

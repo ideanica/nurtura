@@ -7,11 +7,12 @@ const pageMeta = () => {
     "/anak": ["Data Anak", "Kelola data dan status pertumbuhan"],
     "/tambah-anak": ["Tambah Anak", "Catat pengukuran baru"],
     "/detail-anak": ["Detail Anak", "Informasi pertumbuhan terakhir"],
-    "/profile-posyandu": ["Profil Posyandu", "Identitas fasilitas layanan"],
+    "/profile-klinik-anak": ["Profil Klinik Anak", "Identitas fasilitas layanan"],
     "/report": ["Laporan", "Rekap pemantauan anak"],
     "/riwayat": ["Riwayat", "Pemeriksaan anak"],
-    "/jadwal": ["Jadwal Kegiatan", "Agenda Posyandu"],
+    "/jadwal": ["Jadwal Kegiatan", "Agenda Klinik Anak"],
     "/imunisasi": ["Imunisasi", "Status imunisasi anak"],
+    "/kelola-vaksin": ["Kelola Vaksin", "Daftar jenis imunisasi dan status aktif"],
   };
   return pages[path] || ["Carenest", "Child Growth Monitoring System"];
 };

@@ -191,7 +191,7 @@ const getRiwayatReport = async (req, res) => {
         s.nama_orang_tua,
         s.alamat,
         s.no_telepon_orang_tua,
-        s.posyandu
+        s.klinik_anak_id
       FROM riwayat_pemeriksaan r
       INNER JOIN status_anak s ON s.id = r.anak_id
       WHERE s.user_id = $1

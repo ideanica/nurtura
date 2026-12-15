@@ -80,7 +80,7 @@ const createSchedule = async (req, res) => {
     const result = await pool.query(
       `INSERT INTO schedules (user_id, tanggal, waktu_mulai, waktu_selesai, jenis, judul, lokasi, petugas, target_peserta, keterangan)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
-      [userId, tanggal, waktu_mulai, waktu_selesai, jenis || 'Posyandu rutin', judul, lokasi, petugas, target_peserta, keterangan]
+      [userId, tanggal, waktu_mulai, waktu_selesai, jenis || 'Klinik Anak', judul, lokasi, petugas, target_peserta, keterangan]
     );
     res.status(201).json({ message: 'Jadwal kegiatan berhasil dibuat', data: result.rows[0] });
   } catch (err) {

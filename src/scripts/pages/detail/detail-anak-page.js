@@ -140,13 +140,13 @@ const DetailAnakPage = {
 
   _identityDialog(child) {
     const esc = (v = "") => String(v ?? "").replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
-    const photoSrc = child.foto_url?.trim() ? esc(child.foto_url) : "/images/profile-posyandu.jpg";
+    const photoSrc = child.foto_url?.trim() ? esc(child.foto_url) : "/images/profile-klinik-anak.jpg";
     return `<dialog id="identityDialog" class="editor-dialog">
       <form id="identityForm" class="dialog-form">
         <div class="dialog-heading"><div><h2>Edit Identitas Anak</h2><p>Perubahan tidak mengubah riwayat pemeriksaan.</p></div><button type="button" class="dialog-x" id="closeIdentityDialog" aria-label="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
 
         <div class="identity-photo-row">
-          <img id="identityPhotoPreview" src="${photoSrc}" alt="Foto anak" class="identity-photo-thumb" onerror="this.src='/images/profile-posyandu.jpg'" />
+          <img id="identityPhotoPreview" src="${photoSrc}" alt="Foto anak" class="identity-photo-thumb" onerror="this.src='/images/profile-klinik-anak.jpg'" />
           <div>
             <label for="identityFotoFile" class="identity-photo-label">Ganti foto</label>
             <input type="file" id="identityFotoFile" accept="image/png,image/jpeg,image/webp" class="sr-only-file" />
@@ -257,7 +257,7 @@ const DetailAnakPage = {
           identityUploadStatus.textContent = "Foto berhasil diunggah.";
         } catch {
           identityFotoUrl.value = child.foto_url || "";
-          identityPhotoPreview.src = child.foto_url || "/images/profile-posyandu.jpg";
+          identityPhotoPreview.src = child.foto_url || "/images/profile-klinik-anak.jpg";
           identityUploadStatus.className = "field-status is-error";
           identityUploadStatus.textContent = "Foto gagal diunggah. Foto lama tetap digunakan.";
         } finally {
@@ -290,7 +290,7 @@ const DetailAnakPage = {
           nama_orang_tua: data.get("nama_orang_tua")?.trim(),
           no_telepon_orang_tua: data.get("no_telepon_orang_tua")?.trim(),
           alamat: data.get("alamat")?.trim(),
-          posyandu: child.posyandu || null,
+          klinik_anak: child.klinik_anak || null,
           foto_url: document.getElementById("identityFotoUrl")?.value || child.foto_url || null,
         });
         closeDialog("identityDialog");

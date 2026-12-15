@@ -1,8 +1,8 @@
 /* ==========================================================================
-   Profil Posyandu
+   Profil Klinik Anak
    ========================================================================== */
 
-.profile-posyandu { max-width: 1120px; }
+.profile-klinik-anak { max-width: 1120px; }
 .profile-workspace { max-width: 1000px; margin: 0 auto; }
 .profile-heading { margin-bottom: 14px; }
 .profile-edit-btn { min-height: 36px; padding: 0 14px; }
@@ -26,7 +26,7 @@
     radial-gradient(460px 200px at 100% 0%, rgba(14, 165, 233, .14), transparent 65%),
     linear-gradient(135deg, #eef5ff 0%, #ffffff 75%);
 }
-.profile-hero .posyandu-photo {
+.profile-hero .klinik-anak-photo {
   width: 92px !important;
   height: 92px !important;
   flex: 0 0 92px;
@@ -36,7 +36,7 @@
   box-shadow: 0 12px 26px -16px rgba(37, 99, 235, .5) !important;
   object-fit: cover;
 }
-.profile-hero .posyandu-monogram {
+.profile-hero .klinik-anak-monogram {
   display: grid;
   place-items: center;
   background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
@@ -204,7 +204,7 @@
 @keyframes profileSpin { to { transform: rotate(360deg); } }
 
 @media (max-width: 720px) {
-  .profile-posyandu { width: 100%; max-width: none !important; }
+  .profile-klinik-anak { width: 100%; max-width: none !important; }
   .profile-workspace { width: 100%; max-width: none; }
   .profile-heading { align-items: stretch !important; flex-direction: column; gap: 14px; margin-bottom: 16px; }
   .profile-heading > div { min-width: 0; }
@@ -213,7 +213,7 @@
   .profile-edit-btn { width: 100%; min-height: 38px; }
   .profile-card, .profile-editor { border-radius: 16px; }
   .profile-hero { align-items: center; gap: 14px; padding: 15px; }
-  .profile-hero .posyandu-photo { width: 72px !important; height: 72px !important; flex-basis: 72px; border-radius: 14px !important; }
+  .profile-hero .klinik-anak-photo { width: 72px !important; height: 72px !important; flex-basis: 72px; border-radius: 14px !important; }
   .profile-identity h2 { margin-top: 6px !important; font-size: 1.12rem !important; }
   .profile-identity p { font-size: .74rem; }
   .profile-status { padding: 4px 9px; font-size: .64rem; }
@@ -232,7 +232,7 @@
 @media (max-width: 480px) {
   .profile-card, .profile-editor { border-radius: 16px; }
   .profile-hero { align-items: flex-start; flex-direction: column; gap: 14px; padding: 18px; }
-  .profile-hero .posyandu-photo { width: 78px !important; height: 78px !important; flex-basis: 78px; }
+  .profile-hero .klinik-anak-photo { width: 78px !important; height: 78px !important; flex-basis: 78px; }
   .profile-identity { width: 100%; }
   .profile-identity h2 { font-size: 1.18rem !important; }
   .profile-details { padding: 2px 18px 12px; }

@@ -30,15 +30,16 @@ const Sidebar = {
           ${item("#/anak", "Data Anak", "children")}
           ${item("#/jadwal", "Jadwal Kegiatan", "schedule")}
           ${item("#/imunisasi", "Imunisasi", "immunization")}
+          ${item("#/kelola-vaksin", "Kelola Vaksin", "immunization")}
           ${item("#/report", "Laporan", "report")}
           <li class="nav-divider" aria-hidden="true"></li>
-          ${item("#/profile-posyandu", "Profil Posyandu", "profile")}
+          ${item("#/profile-klinik-anak", "Profil Klinik Anak", "profile")}
           <li class="nav-spacer"></li>
           <li><a href="#" id="logoutBtn" class="logout-link">${icon("logout")}<span>Keluar</span></a></li>
         </ul>
         <div class="sidebar-footer">
           <span class="status-dot"></span>
-          <span><strong>Posyandu Workspace</strong><small>Sistem aktif</small></span>
+          <span><strong>Klinik Anak Workspace</strong><small>Sistem aktif</small></span>
         </div>
       </nav>`;
   },

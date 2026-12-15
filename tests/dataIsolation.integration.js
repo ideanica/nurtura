@@ -66,7 +66,7 @@ const run = async () => {
       nama_orang_tua: 'Orang Tua Uji',
       alamat: 'Alamat pengujian',
       no_telepon_orang_tua: '0800000000',
-      posyandu: 'Posyandu Uji',
+      klinik_anak_id: 'Klinik Anak Uji',
     };
 
     const createdA = await request('/api/status-anak', {

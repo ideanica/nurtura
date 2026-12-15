@@ -32,6 +32,80 @@ const getVaccines = async (req, res) => {
   }
 };
 
+// Buat vaksin baru
+const createVaccine = async (req, res) => {
+  try {
+    const { code, nama, dosis_ke, usia_bulan, urutan, aktif } = req.body || {};
+    if (!nama || !String(nama).trim()) return res.status(400).json({ message: 'Nama vaksin wajib diisi' });
+    if (!code || !String(code).trim()) return res.status(400).json({ message: 'Code vaksin wajib diisi' });
+    const dosis = parsePositiveInt(dosis_ke);
+    if (!dosis) return res.status(400).json({ message: 'Dosis ke harus angka positif' });
+    const usia = usia_bulan === undefined || usia_bulan === '' ? 0 : Number(usia_bulan);
+    if (Number.isNaN(usia) || usia < 0) return res.status(400).json({ message: 'Usia bulan harus angka >= 0' });
+    const aktifVal = aktif === undefined ? true : Boolean(aktif);
+    const result = await pool.query(
+      'INSERT INTO vaccines (code, nama, dosis_ke, usia_bulan, urutan, aktif) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
+      [String(code).trim(), String(nama).trim(), dosis, usia, urutan || 0, aktifVal]
+    );
+    res.status(201).json({ message: 'Vaksin berhasil dibuat', data: result.rows[0] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Gagal membuat vaksin' });
+  }
+};
+
+// Perbarui vaksin berdasarkan ID
+const updateVaccineById = async (req, res) => {
+  try {
+    const id = parsePositiveInt(req.params.id);
+    if (!id) return res.status(400).json({ message: 'ID vaksin tidak valid' });
+    const { code, nama, dosis_ke, usia_bulan, urutan, aktif } = req.body || {};
+    if (nama !== undefined && !String(nama).trim()) return res.status(400).json({ message: 'Nama vaksin tidak boleh kosong' });
+    if (code !== undefined && !String(code).trim()) return res.status(400).json({ message: 'Code vaksin tidak boleh kosong' });
+    let dosisVal = null;
+    if (dosis_ke !== undefined) {
+      dosisVal = parsePositiveInt(dosis_ke);
+      if (!dosisVal) return res.status(400).json({ message: 'Dosis ke harus angka positif' });
+    }
+    let usiaVal = null;
+    if (usia_bulan !== undefined) {
+      usiaVal = usia_bulan === '' || usia_bulan === null ? 0 : Number(usia_bulan);
+      if (Number.isNaN(usiaVal) || usiaVal < 0) return res.status(400).json({ message: 'Usia bulan harus angka >= 0' });
+    }
+    const result = await pool.query(
+      `UPDATE vaccines SET
+         code = COALESCE($1, code),
+         nama = COALESCE($2, nama),
+         dosis_ke = COALESCE($3, dosis_ke),
+         usia_bulan = COALESCE($4, usia_bulan),
+         urutan = COALESCE($5, urutan),
+         aktif = COALESCE($6, aktif),
+         created_at = CURRENT_TIMESTAMP
+       WHERE id = $7 RETURNING *`,
+      [code ? String(code).trim() : null, nama ? String(nama).trim() : null, dosisVal, usiaVal, urutan ?? null, aktif !== undefined ? Boolean(aktif) : null, id]
+    );
+    if (result.rowCount === 0) return res.status(404).json({ message: 'Vaksin tidak ditemukan' });
+    res.json({ message: 'Vaksin berhasil diperbarui', data: result.rows[0] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Gagal memperbarui vaksin' });
+  }
+};
+
+// Hapus vaksin berdasarkan ID
+const deleteVaccineById = async (req, res) => {
+  try {
+    const id = parsePositiveInt(req.params.id);
+    if (!id) return res.status(400).json({ message: 'ID vaksin tidak valid' });
+    const result = await pool.query('DELETE FROM vaccines WHERE id = $1', [id]);
+    if (result.rowCount === 0) return res.status(404).json({ message: 'Vaksin tidak ditemukan' });
+    res.json({ message: 'Vaksin berhasil dihapus' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Gagal menghapus vaksin' });
+  }
+};
+
 // Ambil status imunisasi per anak; generate baris 'belum' untuk vaksin yang belum ada
 const getChildImmunizations = async (req, res) => {
   const userId = req.user.userId;
@@ -207,7 +281,7 @@ const getOverdueImmunizations = async (req, res) => {
   }
 };
 
-// Ringkasan cakupan per posyandu/periode
+// Ringkasan cakupan per klinik_anak/periode
 const getImmunizationSummary = async (req, res) => {
   const userId = req.user.userId;
   try {
@@ -228,6 +302,9 @@ const getImmunizationSummary = async (req, res) => {
 
 module.exports = {
   getVaccines,
+  createVaccine,
+  updateVaccine,
+  deleteVaccine,
   getChildImmunizations,
   updateImmunization,
   recordImmunization,

@@ -17,7 +17,7 @@ const SchedulePage = {
         <div class="page-heading">
           <div class="page-heading-copy">
             <h1>Jadwal Kegiatan</h1>
-            <p>Jadwal kegiatan Posyandu.</p>
+            <p>Jadwal kegiatan Klinik Anak.</p>
           </div>
           <div class="page-heading-actions">
             <button id="openScheduleDialog" class="btn-primary" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Jadwal</button>
@@ -42,10 +42,10 @@ const SchedulePage = {
               <label class="dialog-field" for="schMulai"><span>Waktu mulai</span><input type="time" id="schMulai" name="waktu_mulai" /></label>
               <label class="dialog-field" for="schJenis"><span>Jenis kegiatan *</span><select id="schJenis" name="jenis" required>
                 <option value="">Pilih jenis kegiatan</option>
-                <option>Posyandu rutin</option><option>Imunisasi</option><option>PMT</option><option>Penyuluhan</option><option>Kunjungan rumah</option>
+                <option>Klinik Anak</option><option>Imunisasi</option><option>PMT</option><option>Penyuluhan</option><option>Kunjungan rumah</option>
               </select></label>
-              <label class="dialog-field" for="schLokasi"><span>Lokasi</span><input type="text" id="schLokasi" name="lokasi" placeholder="Contoh: Balai Posyandu" maxlength="150" /></label>
-              <label class="dialog-field dialog-wide" for="schJudul"><span>Judul kegiatan *</span><input type="text" id="schJudul" name="judul" placeholder="Contoh: Posyandu rutin bulanan" maxlength="150" required /></label>
+              <label class="dialog-field" for="schLokasi"><span>Lokasi</span><input type="text" id="schLokasi" name="lokasi" placeholder="Contoh: Ruang Klinik Anak" maxlength="150" /></label>
+              <label class="dialog-field dialog-wide" for="schJudul"><span>Judul kegiatan *</span><input type="text" id="schJudul" name="judul" placeholder="Contoh: Pemeriksaan Klinik Anak" maxlength="150" required /></label>
             </div>
             <p id="scheduleMessage" class="dialog-message" role="alert" aria-live="polite"></p>
             <div class="dialog-actions">

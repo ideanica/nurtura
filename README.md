@@ -96,11 +96,11 @@ Jangan memasukkan `PORT` di Vercel; platform mengatur port fungsi secara otomati
 
 ## Peran (RBAC) & organisasi
 
-Role minimum yang didukung: `superadmin`, `admin_puskesmas`, `bidan`, `kader`, `viewer`.
-Role disimpan pada tabel `admin` (`role`, `puskesmas_id`, `posyandu_id`) dan disertakan dalam JWT.
-Registrasi publik membuat akun dengan role `kader`. Akun baru hanya melihat data miliknya (isolasi per `user_id`).
+Role minimum yang didukung: `superadmin`, `admin_puskesmas`, `bidan`, `tenaga_klinik`, `viewer`.
+Role disimpan pada tabel `admin` (`role`, `puskesmas_id`, `klinik_anak_id`) dan disertakan dalam JWT.
+Registrasi publik membuat akun dengan role `tenaga_klinik`. Akun baru hanya melihat data miliknya (isolasi per `user_id`).
 
-Struktur organisasi: `puskesmas` → `posyandu` → `user`. Anak dapat diikat ke `posyandu_id`/`puskesmas_id` (opsional).
+Struktur organisasi: `puskesmas` → `klinik_anak` → `user`. Anak dapat diikat ke `klinik_anak_id`/`puskesmas_id` (opsional).
 
 ## Status gizi standar vs ML
 
@@ -111,13 +111,13 @@ Struktur organisasi: `puskesmas` → `posyandu` → `user`. Anak dapat diikat ke
 
 ## Migrasi
 
-Jalankan `npm run migrate` (sekali) terhadap database target. Migrasi bersifat idempotent (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`) dan menambah tabel: `puskesmas`, `posyandu`, `vaccines`, `child_immunizations`, `schedules`, `audit_log`, serta kolom role/z-score pada tabel lama.
+Jalankan `npm run migrate` (sekali) terhadap database target. Migrasi bersifat idempotent (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`) dan menambah tabel: `puskesmas`, `klinik_anak`, `vaccines`, `child_immunizations`, `schedules`, `audit_log`, serta kolom role/z-score pada tabel lama.
 
-## Alur kader (ringkas)
+## Catatan penggunaan:
 1. Login → daftar anak (identitas).
 2. Input pemeriksaan (antropometri) → sistem menghitung status gizi standar + (opsional) saran ML.
 3. Lihat riwayat pertumbuhan & status imunisasi pada detail anak.
-4. Buat jadwal kegiatan (hari Posyandu/imunisasi) → catat pemberian imunisasi & kehadiran.
+3. Buat jadwal kegiatan (hari Klinik Anak/imunisasi) → catat pemberian imunisasi & kehadiran.
 5. Dashboard ringkasan status gizi + imunisasi terlambat + kegiatan mendatang; export laporan CSV.
 
 ## Endpoint baru (ringkas)

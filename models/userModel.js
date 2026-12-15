@@ -5,7 +5,7 @@ exports.findByUsername = async (username) => {
   return result.rows[0];
 };
 
-exports.createUser = async (username, hashedPassword, role = 'kader') => {
+exports.createUser = async (username, hashedPassword, role = 'tenaga_klinik') => {
   await db.query(
     'INSERT INTO admin (username, password, role) VALUES ($1, $2, $3)',
     [username, hashedPassword, role]
@@ -14,8 +14,8 @@ exports.createUser = async (username, hashedPassword, role = 'kader') => {
 
 exports.findById = async (id) => {
   const result = await db.query(
-    'SELECT id, username, role, puskesmas_id, posyandu_id, nama_lengkap FROM admin WHERE id = $1',
+    'SELECT id, username, role, puskesmas_id, klinik_anak_id, nama_lengkap FROM admin WHERE id = $1',
     [id]
   );
   return result.rows[0];
-};
+};

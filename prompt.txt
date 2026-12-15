@@ -1,5 +1,5 @@
 # PROMPT: Perbaikan & Pengembangan Project Carenest
-## (Carenest → Sistem Manajemen/Monitoring Siap Puskesmas–Posyandu)
+## (Carenest → Sistem Manajemen/Monitoring Siap Klinik Anak)
 
 ---
 
@@ -15,40 +15,40 @@
 - ML runtime: TensorFlow.js (model di `public/ml-model/`)
 - Frontend: Webpack SPA (vanilla JS), Chart.js
 - Deploy: Vercel (single project frontend + API)
-- Auth: user/admin Posyandu, data diisolasi per `user_id`
+- Auth: user/admin Klinik Anak, data diisolasi per `user_id`
 
 **Fitur yang sudah ada:**
 - Login / register
-- CRUD identitas anak (nama, nomor identitas, jenis kelamin, tanggal lahir, orang tua, alamat, telepon, posyandu, foto)
+- CRUD identitas anak (nama, nomor identitas, jenis kelamin, tanggal lahir, orang tua, alamat, telepon, klinik_anak, foto)
 - Riwayat pemeriksaan (tinggi, berat, lingkar kepala, umur bulan, status, catatan)
 - Prediksi ML 3 kelas: Normal / Berpotensi Stunting / Stunting
 - Statistik per tahun berdasarkan label status
-- Profil Posyandu
+- Profil Klinik Anak
 - Laporan pemeriksaan
 - Isolasi data per user
 
 **Batasan saat ini (penting):**
 - Fokus sempit: hanya monitoring stunting anak
-- Belum ada hierarki organisasi (Dinkes → Puskesmas → Posyandu → kader)
+- Belum ada hierarki organisasi (Dinkes → Puskesmas → Klinik Anak → tenaga klinik)
 - Belum ada modul imunisasi / jadwal kegiatan / hari suntik
 - Status gizi mengandalkan label ML, belum z-score WHO sebagai sumber utama
-- Schema masih ada jejak legacy (tabel tumpang tindih: anak, users, admin, status_anak, posyandu_user)
+- Schema masih ada jejak legacy (tabel tumpang tindih: anak, users, admin, status_anak, klinik_anak_user)
 - Belum RBAC granular, audit log, offline-first, laporan format resmi Kemenkes
 
 ---
 
 ## 2. TUJUAN PERBAIKAN
 
-Ubah Carenest dari **alat skrining stunting tingkat Posyandu** menjadi **fondasi sistem manajemen & monitoring yang layak dipakai di konteks Puskesmas–Posyandu**, dengan tetap mempertahankan:
+Ubah Carenest dari **alat skrining stunting tingkat Klinik Anak** menjadi **fondasi sistem manajemen & monitoring yang layak dipakai di konteks Klinik Anak**, dengan tetap mempertahankan:
 - Arsitektur single-project (Express + SPA)
 - Deploy Vercel-friendly
 - Isolasi data multi-tenant
-- Alur sederhana untuk kader di lapangan
+- Alur sederhana untuk tenaga klinik di lapangan
 
 Prioritas produk:
 1. Data anak + pemeriksaan antropometri tetap inti
 2. Status gizi standar (z-score) sebagai sumber kebenaran; ML sebagai pendukung
-3. Modul imunisasi + jadwal kegiatan (hari Posyandu / hari suntik)
+3. Modul imunisasi + jadwal kegiatan (hari Klinik Anak / hari suntik)
 4. Struktur role & organisasi yang bisa diskalakan ke Puskesmas
 5. Laporan & monitoring yang berguna operasional (bukan hanya demo)
 
@@ -57,7 +57,7 @@ Prioritas produk:
 ## 3. YANG HARUS DIKURANGI / DIBERSIHKAN
 
 1. **Legacy schema & duplikasi tabel**
-   - Satukan model user (hilangkan kebingungan `users` / `admin` / `posyandu_user`)
+   - Satukan model user (hilangkan kebingungan `users` / `admin` / `klinik_anak_user`)
    - Satu master anak, satu riwayat pemeriksaan
    - Migrasi data lama dengan aman; jangan biarkan endpoint lama membingungkan model data
 
@@ -73,8 +73,8 @@ Prioritas produk:
    - Fokus alur inti: login → daftar anak → input pemeriksaan → hasil + riwayat → laporan
    - Jangan perluas UI tanpa data model & validasi yang jelas
 
-5. **Asumsi satu akun = satu Posyandu saja**
-   - Siapkan struktur agar satu Puskesmas bisa menaungi banyak Posyandu tanpa refactor besar
+5. **Asumsi satu akun = satu Klinik Anak saja**
+   - Siapkan struktur agar satu Puskesmas bisa menaungi banyak Klinik Anak tanpa refactor besar
 
 ---
 
@@ -83,9 +83,9 @@ Prioritas produk:
 ### 4.1 Prioritas TINGGI
 
 #### A. Model data & RBAC
-- Role minimal: `superadmin` | `admin_puskesmas` | `bidan` | `kader` | `viewer`
-- Entitas organisasi: `puskesmas` → `posyandu` → `user` (assigned)
-- Anak terikat ke posyandu (dan opsional ke puskesmas)
+- Role minimal: `superadmin` | `admin_klinik` | `bidan` | `tenaga klinik` | `viewer`
+- Entitas organisasi: `puskesmas` → `klinik_anak` → `user` (assigned)
+- Anak terikat ke klinik_anak (dan opsional ke puskesmas)
 - Endpoint selalu enforce ownership + role
 
 #### B. Status gizi standar (wajib)
@@ -110,11 +110,11 @@ Prioritas produk:
    - Tanggal pemberian aktual, tempat, petugas, no. batch (opsional), catatan
 
 3. **Jadwal kegiatan (kalender)**
-   - Tanggal/waktu, jenis (Posyandu rutin / Imunisasi / PMT / Penyuluhan / Kunjungan rumah)
-   - Lokasi posyandu, petugas, target peserta, keterangan
+   - Tanggal/waktu, jenis (Klinik Anak / Imunisasi / PMT / Penyuluhan / Kunjungan rumah)
+   - Lokasi klinik_anak, petugas, target peserta, keterangan
 
 4. **Alur hari-H (input cepat)**
-   - Filter anak per posyandu + tanggal kegiatan
+   - Filter anak per klinik_anak + tanggal kegiatan
    - Kehadiran
    - Pemberian imunisasi (centang dosis)
    - Opsional input antropometri di sesi yang sama
@@ -123,25 +123,25 @@ Prioritas produk:
 5. **Monitoring**
    - Daftar anak terlambat imunisasi
    - Filter “perlu suntik” berdasarkan usia + status
-   - Ringkasan cakupan imunisasi per posyandu/periode
+   - Ringkasan cakupan imunisasi per klinik_anak/periode
 
 #### D. Dashboard & laporan operasional
-- Prevalensi / jumlah per status gizi per posyandu & periode
+- Prevalensi / jumlah per status gizi per klinik_anak & periode
 - Anak perlu follow-up (stunting / risiko / tidak datang N bulan)
 - Kegiatan minggu ini
 - Export Excel/CSV (dan PDF bila memungkinkan) untuk laporan periode
-- Filter: posyandu, rentang tanggal, status, jenis kelamin, usia
+- Filter: klinik_anak, rentang tanggal, status, jenis kelamin, usia
 
 ### 4.2 Prioritas SEDANG
-- Master wilayah: desa/kelurahan, dusun, mapping ke posyandu
+- Master wilayah: desa/kelurahan, dusun, mapping ke klinik_anak
 - Soft-delete + audit log (siapa mengubah apa, kapan)
 - Validasi ketat input (NIK/nomor identitas unik per tenant, rentang BB/TB masuk akal)
 - Halaman detail anak: tab Identitas | Pertumbuhan | Imunisasi | Catatan
 - PWA / offline queue sederhana untuk input lapangan (minimal rencanakan strukturnya)
-- Dokumentasi user singkat untuk kader/bidan (bukan hanya README developer)
+- Dokumentasi user singkat untuk tenaga klinik/bidan (bukan hanya README developer)
 
 ### 4.3 Prioritas NANTI
-- Notifikasi WA/SMS pengingat imunisasi / Posyandu
+- Notifikasi WA/SMS pengingat imunisasi / Klinik Anak
 - Modul ibu hamil (KEK, ANC ringkas) terkait pencegahan stunting
 - Integrasi/impor template e-PPGBM atau CSV resmi
 - Peta sebaran kasus
@@ -164,14 +164,14 @@ Pertahankan single-project kecuali ada alasan kuat memisah.
 - Riwayat pemeriksaan gizi = time-series pengukuran
 - Snapshot “terakhir” di master anak boleh ada untuk list cepat, tetapi sumber kebenaran historis = tabel riwayat
 - Imunisasi = domain terpisah
-- Semua query multi-tenant: filter `puskesmas_id` / `posyandu_id` / `user_id` sesuai role
+- Semua query multi-tenant: filter `puskesmas_id` / `klinik_anak_id` / `user_id` sesuai role
 
 **Keamanan minimal:**
 - JWT + expiry
 - Password hash
 - Validasi input server-side
 - Ownership check di setiap endpoint mutasi & detail
-- Jangan expose data lintas posyandu tanpa role yang berwenang
+- Jangan expose data lintas klinik_anak tanpa role yang berwenang
 
 ---
 
@@ -179,15 +179,15 @@ Pertahankan single-project kecuali ada alasan kuat memisah.
 
 Fase 1 dianggap berhasil jika:
 
-1. Schema bersih: user + role + posyandu (+ puskesmas opsional) + anak + riwayat pemeriksaan + imunisasi + jadwal kegiatan
-2. Login dengan role; kader hanya melihat data posyandunya
+1. Schema bersih: user + role + klinik_anak (+ puskesmas opsional) + anak + riwayat pemeriksaan + imunisasi + jadwal kegiatan
+2. Login dengan role; tenaga klinik hanya melihat data klinik_anaknya
 3. Input pemeriksaan menyimpan z-score/kategori standar + (opsional) hasil ML terpisah
 4. Detail anak menampilkan riwayat pertumbuhan dan status imunisasi
-5. Bisa buat jadwal kegiatan “hari Posyandu/imunisasi”
+5. Bisa buat jadwal kegiatan “hari Klinik Anak/imunisasi”
 6. Bisa catat pemberian imunisasi dan menandai keterlambatan
 7. Dashboard menampilkan ringkasan status gizi + jumlah terlambat imunisasi
 8. Export laporan pemeriksaan periode tertentu (CSV/Excel minimal)
-9. README diperbarui: cara migrasi, role, alur kader, batasan ML vs status resmi
+9. README diperbarui: cara migrasi, role, alur tenaga klinik, batasan ML vs status resmi
 10. Tidak merusak deploy Vercel (build + start + health check tetap jalan)
 
 ---
@@ -199,7 +199,7 @@ Fase 1 dianggap berhasil jika:
 - Mencampur label ML sebagai satu-satunya status di laporan resmi
 - Menyimpan jadwal suntik hanya sebagai teks bebas di catatan anak
 - Menambah dependensi berat tanpa kebutuhan fase 1
-- Mengabaikan isolasi data antar user/posyandu
+- Mengabaikan isolasi data antar user/klinik_anak
 - Dokumentasi hanya teknis deploy tanpa penjelasan alur petugas
 
 ---
@@ -214,16 +214,16 @@ Saat mengerjakan perbaikan Carenest:
 4. Implementasi bertahap; commit/logika terpisah per domain bila memungkinkan
 5. Sertakan contoh alur API (request/response) untuk fitur baru
 6. Tulis catatan breaking changes jika ada
-7. Jaga bahasa UI Indonesia konsisten dengan domain Posyandu/Puskesmas
+7. Jaga bahasa UI Indonesia konsisten dengan domain Klinik Anak/Puskesmas
 8. Jika memilih standar istilah gizi/imunisasi, konsistenkan di seluruh kode, UI, dan laporan
 
 ---
 
 ## 9. RINGKASAN EKSEKUTIF UNTUK MODEL
 
-> Carenest sudah kuat sebagai fondasi pencatatan anak + pemeriksaan + prediksi stunting tingkat Posyandu.  
-> Perbaiki dengan: (1) bersihkan schema & role, (2) jadikan status gizi berbasis standar (z-score) dengan ML sebagai pelengkap, (3) tambah modul imunisasi + jadwal kegiatan untuk “hari suntik”, (4) perkuat dashboard/laporan operasional, (5) siapkan struktur multi-Posyandu di bawah Puskesmas.  
-> Jangan rewrite membabi buta; evolusikan single-project yang ada agar tetap bisa di-deploy dan dipakai kader di lapangan.
+> Carenest sudah kuat sebagai fondasi pencatatan anak + pemeriksaan + prediksi stunting tingkat Klinik Anak.  
+> Perbaiki dengan: (1) bersihkan schema & role, (2) jadikan status gizi berbasis standar (z-score) dengan ML sebagai pelengkap, (3) tambah modul imunisasi + jadwal kegiatan untuk “hari suntik”, (4) perkuat dashboard/laporan operasional, (5) siapkan struktur multi-Klinik Anak di bawah Puskesmas.  
+> Jangan rewrite membabi buta; evolusikan single-project yang ada agar tetap bisa di-deploy dan dipakai tenaga klinik di lapangan.
 
 ---
 
@@ -237,4 +237,4 @@ Saat mengerjakan perbaikan Carenest:
 6. **Update README** (penggunaan petugas + developer)
 7. **Checklist uji** (login role, isolasi data, input pemeriksaan, catat suntik, laporan)
 
-Mulai dari item yang berdampak tertinggi untuk operasional Posyandu: status gizi standar, imunisasi/jadwal, dan RBAC dasar.
+Mulai dari item yang berdampak tertinggi untuk operasional Klinik Anak: status gizi standar, imunisasi/jadwal, dan RBAC dasar.

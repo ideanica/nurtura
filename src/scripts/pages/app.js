@@ -51,7 +51,7 @@ class App {
 
   _updateNavigationUI() {
     const currentRoute = window.location.hash.replace("#", "") || "/";
-    const publicRoutes = ["/login", "/register", "/welcome", "/buat-profile"];
+    const publicRoutes = ["/login", "/register", "/welcome", "/buat-klinik-anak"];
     const isPublic = publicRoutes.includes(currentRoute);
     const step3Completed = localStorage.getItem("step3_completed") === "true";
     const useAppShell = !isPublic && step3Completed;

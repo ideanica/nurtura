@@ -4,7 +4,7 @@ import {
   updateProfile,
 } from "../../data/profileApi";
 
-const ProfilePosyanduPresenter = {
+const ProfileKlinikAnakPresenter = {
   async init(view) {
     this._view = view;
     await this._fetchProfile();
@@ -13,8 +13,8 @@ const ProfilePosyanduPresenter = {
   _renderCreateFormWithPendingName() {
     this._view.renderCreateForm();
 
-    const pendingName = localStorage.getItem("pending_posyandu_name")?.trim();
-    const nameInput = document.getElementById("namaPosyandu") || document.getElementById("posyanduName");
+    const pendingName = localStorage.getItem("pending_klinik_anak_name")?.trim();
+    const nameInput = document.getElementById("namaKlinikAnak") || document.getElementById("klinikName");
     if (pendingName && nameInput && !nameInput.value) {
       nameInput.value = pendingName;
     }
@@ -27,7 +27,7 @@ const ProfilePosyanduPresenter = {
       const result = await getProfile(token);
       // getProfile returns null when no profile exists yet (HTTP 200 with data:null)
       if (result) {
-        localStorage.removeItem("pending_posyandu_name");
+        localStorage.removeItem("pending_klinik_anak_name");
         this._view.renderProfile(result);
       } else {
         this._renderCreateFormWithPendingName();
@@ -44,7 +44,7 @@ const ProfilePosyanduPresenter = {
 
     try {
       await createProfile(token, profileData);
-      localStorage.removeItem("pending_posyandu_name");
+      localStorage.removeItem("pending_klinik_anak_name");
       await this._fetchProfile();
     } catch (error) {
       console.error("❌ Error saat membuat profile:", error.message);
@@ -65,4 +65,4 @@ const ProfilePosyanduPresenter = {
   },
 };
 
-export default ProfilePosyanduPresenter;
+export default ProfileKlinikAnakPresenter;

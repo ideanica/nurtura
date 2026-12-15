@@ -4,7 +4,7 @@ const { getProfile, createProfile, updateProfile } = require('../controllers/pro
 const authenticate = require('../middlewares/authMiddleware'); // Middleware JWT
 
 // Semua endpoint di-protect oleh token
-router.get('/', authenticate, getProfile);        // Ambil profil posyandu
+router.get('/', authenticate, getProfile);        // Ambil profil Klinik Anak
 router.post('/', authenticate, createProfile);    // Buat profil baru
 router.put('/', authenticate, updateProfile);     // Update profil
 

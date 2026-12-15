@@ -12,7 +12,7 @@ const LoginPage = {
           <div class="auth-brand-message">
             <span class="auth-kicker">Tumbuh bersama, dipantau dengan baik</span>
             <h1>Pemantauan anak yang <em>lebih sederhana.</em></h1>
-            <p>Carenest membantu kader Posyandu menyimpan, membaca, dan menindaklanjuti data pertumbuhan anak dalam satu ruang kerja yang rapi.</p>
+            <p>Carenest membantu tenaga Klinik Anak menyimpan, membaca, dan menindaklanjuti data pertumbuhan anak dalam satu ruang kerja yang rapi.</p>
           </div>
           <div class="auth-brand-points" aria-hidden="true"><span>Data terstruktur</span><span>Status lebih jelas</span><span>Ringkasan cepat</span></div>
           <div class="auth-orbit auth-orbit-one"></div><div class="auth-orbit auth-orbit-two"></div>
@@ -20,7 +20,7 @@ const LoginPage = {
 
         <main class="auth-form-panel">
           <div class="auth-form-wrap">
-            <div class="auth-form-heading"><span class="auth-kicker">Selamat datang kembali</span><h2>Masuk ke Carenest</h2><p>Gunakan akun kader Posyandu untuk melanjutkan.</p></div>
+            <div class="auth-form-heading"><span class="auth-kicker">Selamat datang kembali</span><h2>Masuk ke Carenest</h2><p>Gunakan akun tenaga Klinik Anak untuk melanjutkan.</p></div>
             <form id="loginForm" class="auth-form-card" novalidate>
               <label class="auth-field" for="username"><span>Username</span><input id="username" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required /></label>
               <label class="auth-field" for="password"><span>Password</span><div class="password-wrapper"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required /><button class="toggle-password" type="button" aria-label="Tampilkan password">${eyeIcon}</button></div></label>

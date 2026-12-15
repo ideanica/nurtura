@@ -42,7 +42,7 @@ const validateIdentity = (body) => {
       nama_orang_tua: namaOrangTua,
       alamat,
       no_telepon_orang_tua: telepon,
-      posyandu: body?.posyandu ? String(body.posyandu).trim() : null,
+      klinik_anak_id: body?.klinik_anak ? Number(body.klinik_anak) : null,
       foto_url: body?.foto_url || null,
     },
   };
@@ -99,7 +99,7 @@ const createAnak = async (req, res) => {
     nama_orang_tua,
     alamat,
     no_telepon_orang_tua,
-    posyandu,
+    klinik_anak_id,
     foto_url,
   } = validated.data;
 
@@ -114,7 +114,7 @@ const createAnak = async (req, res) => {
         nama_orang_tua,
         alamat,
         no_telepon_orang_tua,
-        posyandu,
+        klinik_anak_id,
         foto_url,
         updated_at
       )
@@ -129,7 +129,7 @@ const createAnak = async (req, res) => {
       String(nama_orang_tua).trim(),
       String(alamat).trim(),
       normalizePhone(no_telepon_orang_tua),
-      posyandu ? String(posyandu).trim() : null,
+      klinik_anak_id ? String(klinik_anak_id).trim() : null,
       foto_url || null,
     ]);
 
@@ -165,7 +165,7 @@ const updateAnakById = async (req, res) => {
     nama_orang_tua,
     alamat,
     no_telepon_orang_tua,
-    posyandu,
+    klinik_anak_id,
     foto_url,
   } = validated.data;
 
@@ -179,7 +179,7 @@ const updateAnakById = async (req, res) => {
           nama_orang_tua = $5,
           alamat = $6,
           no_telepon_orang_tua = $7,
-          posyandu = $8,
+          klinik_anak_id = $8,
           foto_url = $9,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $10 AND user_id = $11
@@ -192,7 +192,7 @@ const updateAnakById = async (req, res) => {
       String(nama_orang_tua).trim(),
       String(alamat).trim(),
       normalizePhone(no_telepon_orang_tua),
-      posyandu ? String(posyandu).trim() : null,
+      klinik_anak_id ? String(klinik_anak_id).trim() : null,
       foto_url || null,
       id,
       userId,

@@ -1,0 +1,5 @@
+berikut adalah koreksi tampilan yang masih belum sempurna:
+1. tampilan dashboard masih kurang rapi, aku mau dashboard hanya menampilkan yang penting saja bukan hanya asal mengisi yang penting penuh. aku juga ingin halaman lain juga seperti itu.
+2. buat tabel ataupun data informasi di halaman detail ditampilkan dengan lebih rapi dan seimbang, kalau dalam satu row isinya 3 ya buat 3 semua, kalau ada kelebihan sesuaikan aja ukurannya dengan rasio row tetap jadi bisa dibilang menjadi 1/3. 
+3. entah kenapa aku merasa ukuran seluruh icon, text, label, form terlalu besar untuk layar laptop, aku ingin kamu menyesuaikannya lagi.
+4. aku mau seluruh form dropdown option itu dibuat tampilannya secara manual atau custom agar tampilannya menjadi lebih bagus, kamu dapat mengambil referensi seperti select2 tapi aku mau custom karena integrasi select2 cukup tricky dan dapat berdampak terhadap yang lainnya.

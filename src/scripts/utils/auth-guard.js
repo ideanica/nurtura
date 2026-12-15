@@ -18,7 +18,7 @@ export function getStepStatus() {
  * @returns {string|null} - Jika perlu redirect, kembalikan path tujuan. Jika aman, return null.
  */
 export function protectRoute(currentRoute) {
-  const publicRoutes = ["/login", "/register", "/buat-profile", "/welcome"];
+  const publicRoutes = ["/login", "/register", "/buat-klinik-anak", "/welcome"];
   const token = localStorage.getItem("token");
   const steps = getStepStatus();
 
@@ -30,7 +30,7 @@ export function protectRoute(currentRoute) {
   // ✅ Sudah login dan semua step selesai — boleh ke mana saja
   if (token && steps.step1 && steps.step2 && steps.step3) {
     // Jangan biarkan user yang sudah selesai onboarding kembali ke halaman onboarding
-    if (currentRoute === "/register" || currentRoute === "/buat-profile" || currentRoute === "/welcome") {
+    if (currentRoute === "/register" || currentRoute === "/buat-klinik-anak" || currentRoute === "/welcome") {
       return "/dashboard";
     }
     return null;
@@ -45,9 +45,9 @@ export function protectRoute(currentRoute) {
     token &&
     steps.step1 &&
     !steps.step2 &&
-    currentRoute !== "/buat-profile"
+    currentRoute !== "/buat-klinik-anak"
   ) {
-    return "/buat-profile";
+    return "/buat-klinik-anak";
   }
 
   if (
