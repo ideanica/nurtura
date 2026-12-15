@@ -5,7 +5,7 @@
 .main-content-anak {
   min-height: 100vh;
   background: var(--canvas);
-  padding: calc(var(--header-h) + 28px) 24px 40px;
+  padding: calc(var(--header-h) + 20px) 20px 32px;
 }
 
 .search-wrapper,
@@ -39,7 +39,7 @@
 .clear-search:hover { background: var(--primary-soft); color: var(--primary-strong); }
 
 @media (max-width: 999px) {
-  .main-content-anak { padding: calc(var(--header-h) + 20px) 18px 36px; }
+  .main-content-anak { padding: calc(var(--header-h) + 14px) 14px 28px; }
 }
 @media (max-width: 560px) {
   .main-content-anak { padding-left: 14px; padding-right: 14px; }

@@ -16,9 +16,8 @@ const SchedulePage = {
       <main class="main-content page-shell">
         <div class="page-heading">
           <div class="page-heading-copy">
-            <span class="eyebrow">Agenda</span>
             <h1>Jadwal Kegiatan</h1>
-            <p>Buat jadwal hari Posyandu, imunisasi, PMT, penyuluhan, dan kunjungan rumah.</p>
+            <p>Jadwal kegiatan Posyandu.</p>
           </div>
           <div class="page-heading-actions">
             <button id="openScheduleDialog" class="btn-primary" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Jadwal</button>
@@ -35,7 +34,7 @@ const SchedulePage = {
         <dialog id="scheduleDialog" class="editor-dialog" aria-labelledby="scheduleDialogTitle">
           <form id="scheduleForm" class="dialog-form" novalidate>
             <div class="dialog-heading">
-              <div><span class="eyebrow">Agenda baru</span><h2 id="scheduleDialogTitle">Tambah Jadwal</h2><p>Isi detail kegiatan Posyandu yang akan datang.</p></div>
+              <div><h2 id="scheduleDialogTitle">Tambah Jadwal</h2><p>Isi detail kegiatan.</p></div>
               <button type="button" class="dialog-x" id="closeScheduleDialog" aria-label="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="dialog-grid">

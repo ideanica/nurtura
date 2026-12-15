@@ -16,9 +16,8 @@ const ImmunizationPage = {
       <main class="main-content page-shell">
         <div class="page-heading">
           <div class="page-heading-copy">
-            <span class="eyebrow">Imunisasi</span>
             <h1>Imunisasi Terlambat</h1>
-            <p>Daftar anak yang belum mendapat vaksin sesuai jadwal target.</p>
+            <p>Anak yang belum mendapat vaksin sesuai jadwal.</p>
           </div>
           <div class="page-heading-actions">
             <button id="openImmDialog" class="btn-primary" type="button"><i class="fa-solid fa-syringe" aria-hidden="true"></i> Catat Imunisasi</button>
@@ -35,7 +34,7 @@ const ImmunizationPage = {
         <dialog id="immDialog" class="editor-dialog" aria-labelledby="immDialogTitle">
           <form id="immForm" class="dialog-form" novalidate>
             <div class="dialog-heading">
-              <div><span class="eyebrow">Catatan imunisasi</span><h2 id="immDialogTitle">Catat Pemberian Imunisasi</h2><p>Pilih anak dan vaksin, lalu simpan tanggal pemberian.</p></div>
+              <div><h2 id="immDialogTitle">Catat Pemberian Imunisasi</h2><p>Pilih anak dan vaksin, lalu simpan tanggal.</p></div>
               <button type="button" class="dialog-x" id="closeImmDialog" aria-label="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="dialog-grid">

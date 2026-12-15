@@ -18,13 +18,13 @@
 .header-product {
   display: inline-flex;
   align-items: center;
-  height: 32px;
-  padding: 0 12px;
+  height: 28px;
+  padding: 0 10px;
   border: 1px solid #cfe0ff;
   border-radius: 999px;
   background: var(--primary-soft);
   color: var(--primary-strong);
-  font-size: .66rem;
+  font-size: .62rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -47,21 +47,21 @@
   background: transparent;
   color: var(--ink);
   font-weight: 800;
-  font-size: .9rem;
+  font-size: .84rem;
   letter-spacing: -.01em;
   cursor: pointer;
 }
-.header-mobile-brand img { width: 34px; height: 34px; }
+.header-mobile-brand img { width: 30px; height: 30px; }
 
 .mobile-nav-toggle {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  padding: 8px;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
   border: 1px solid var(--line-strong);
-  border-radius: 11px;
+  border-radius: 10px;
   background: var(--surface);
   cursor: pointer;
 }
@@ -95,6 +95,6 @@
 @media (max-width: 520px) {
   .app-header-inner { padding: 0 14px; gap: 10px; }
   .header-right { gap: 6px; }
-  .header-status { height: 30px; padding: 0 9px; font-size: .62rem; }
-  .header-mobile-brand span { font-size: .84rem; }
+  .header-status { height: 26px; padding: 0 8px; font-size: .58rem; }
+  .header-mobile-brand span { font-size: .8rem; }
 }

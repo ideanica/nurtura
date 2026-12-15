@@ -46,40 +46,13 @@ const DashboardPage = {
         <div class="dashboard-shell">
           <div class="dashboard-heading">
             <div class="dashboard-heading-copy">
-              <p class="eyebrow">Child Growth Monitoring System</p>
-              <h1>Pemantauan pertumbuhan</h1>
-              <p class="dashboard-subtitle">Lihat kondisi anak secara ringkas, jelas, dan mudah ditindaklanjuti.</p>
+              <h1>Dashboard</h1>
+              <p class="dashboard-subtitle">Status gizi dan tindak lanjut anak.</p>
             </div>
             <div class="tahun-select-container">
               <label for="tahun-select">Periode</label>
               <select id="tahun-select"></select>
             </div>
-          </div>
-
-          <section class="dashboard-hero" aria-label="Carenest overview">
-            <div class="dashboard-hero-copy">
-              <span class="hero-label">Carenest</span>
-              <h2>Tumbuh sehat, <em>dipantau dengan sederhana.</em></h2>
-              <p>Pantau status gizi dan perkembangan anak tanpa harus membaca terlalu banyak informasi sekaligus.</p>
-              <div class="hero-actions">
-                <a class="hero-primary" href="#/tambah-anak">Tambah Data Anak</a>
-                <a class="hero-secondary" href="#/anak">Lihat Data Anak</a>
-              </div>
-            </div>
-            <div class="dashboard-hero-note">
-              <span class="note-dot"></span>
-              <small>Ringkas dan terarah</small>
-              <strong>3 kategori status gizi</strong>
-              <p>Klik kartu status untuk melihat daftar anak pada kategori tersebut.</p>
-            </div>
-          </section>
-
-          <div class="dashboard-section-heading">
-            <div>
-              <span>Ringkasan</span>
-              <h2>Status gizi anak</h2>
-            </div>
-            <p>Data mengikuti tanggal pemeriksaan terakhir pada periode yang dipilih.</p>
           </div>
 
           <div class="summary-boxes">
@@ -90,7 +63,7 @@ const DashboardPage = {
                   <strong id="${getSpanId(label)}">...</strong>
                   <span class="summary-caption">anak</span>
                 </span>
-                <span class="summary-arrow" aria-hidden="true">↗</span>
+                <span class="summary-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
               </button>`).join("")}
           </div>
 
@@ -98,22 +71,18 @@ const DashboardPage = {
             <a class="insight-card insight-warning" href="#/imunisasi">
               <span class="insight-label">Imunisasi terlambat</span>
               <strong id="overdue-immunization-count">…</strong>
-              <span class="insight-caption">Lihat dan catat imunisasi</span>
+              <span class="insight-caption">Lihat dan catat imunisasi <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </a>
             <a class="insight-card insight-positive" href="#/jadwal">
               <span class="insight-label">Kegiatan mendatang</span>
               <strong id="upcoming-schedule-count">…</strong>
-              <span class="insight-caption">Buka jadwal kegiatan</span>
+              <span class="insight-caption">Buka jadwal kegiatan <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
             </a>
           </section>
 
           <div class="chart-container">
             <div class="chart-title">
-              <div>
-                <span class="chart-eyebrow">Distribusi</span>
-                <h2>Status gizi berdasarkan periode</h2>
-              </div>
-              <p>Perbandingan jumlah anak berdasarkan pemeriksaan terbaru pada setiap kategori.</p>
+              <h2>Status gizi berdasarkan periode</h2>
             </div>
             <div class="chart-canvas-wrap"><canvas id="stuntingChart"></canvas></div>
           </div>

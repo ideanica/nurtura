@@ -35,9 +35,8 @@ const RiwayatPage = {
       <main class="main-content page-shell">
         <div class="page-heading">
           <div class="page-heading-copy">
-            <span class="eyebrow">Rekam jejak pemeriksaan</span>
             <h1>Riwayat Pemeriksaan</h1>
-            <p>Seluruh pengukuran tinggi, berat, umur, dan status pertumbuhan anak yang pernah dicatat.</p>
+            <p>Semua pemeriksaan yang tercatat.</p>
           </div>
           <div class="page-heading-actions">
             <div class="page-count" id="historyCount" aria-live="polite">Memuat data...</div>

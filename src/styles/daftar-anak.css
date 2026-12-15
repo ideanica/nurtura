@@ -9,62 +9,62 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 22px;
+  gap: 16px;
+  margin-bottom: 14px;
 }
 .anak-page-heading h1 {
   margin: 0;
-  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
   font-weight: 800;
-  letter-spacing: -.04em;
+  letter-spacing: -.03em;
   color: var(--ink);
 }
-.page-subtitle { margin: 8px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
+.page-subtitle { margin: 5px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.55; }
 
-.btn-tambah { min-height: 42px; padding: 0 17px; text-decoration: none; }
+.btn-tambah { min-height: 36px; padding: 0 14px; text-decoration: none; }
 
 .anak-toolbar {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 12px;
-  margin-bottom: 18px;
+  gap: 12px;
+  padding: 8px 10px;
+  margin-bottom: 14px;
 }
 .anak-search { position: relative; display: flex; align-items: center; flex: 1; }
 .anak-search .search-icon {
   position: absolute;
-  left: 14px;
+  left: 12px;
   color: var(--muted-2);
-  font-size: 1rem;
+  font-size: .88rem;
   pointer-events: none;
 }
 .anak-search input {
   width: 100%;
-  height: 44px;
-  padding: 0 14px 0 40px;
-  border-radius: 12px;
+  height: 38px;
+  padding: 0 12px 0 36px;
+  border-radius: 10px;
   border-color: var(--line);
   background: var(--surface-soft);
 }
 .anak-search input:focus { background: #fff; }
 .anak-result-meta {
-  padding-right: 8px;
+  padding-right: 6px;
   color: var(--muted);
-  font-size: .76rem;
+  font-size: .72rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .anak-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 12px;
 }
 
 .anak-card {
-  padding: 19px;
+  padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 15px;
   background: var(--surface);
   box-shadow: var(--shadow);
   cursor: pointer;
@@ -81,13 +81,13 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 13px;
+  gap: 11px;
 }
 .foto-anak,
 .placeholder-foto {
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
   object-fit: cover;
   background: var(--primary-soft);
 }
@@ -97,59 +97,59 @@
   border: 1px solid #d6e4fb;
   color: var(--primary-strong);
   font-weight: 800;
-  font-size: 1.05rem;
+  font-size: .92rem;
 }
 .anak-identity { min-width: 0; }
 .anak-identity h2 {
   margin: 0;
-  font-size: 1rem;
+  font-size: .9rem;
   font-weight: 800;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.anak-identity p { margin: 4px 0 0; font-size: .74rem; color: var(--muted); }
+.anak-identity p { margin: 3px 0 0; font-size: .7rem; color: var(--muted); }
 
 .anak-card-bottom {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 18px;
-  padding-top: 15px;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid var(--line);
 }
 .anak-card-bottom > span:first-child { display: grid; gap: 3px; }
-.anak-card-bottom small { font-size: .65rem; color: var(--muted-2); }
-.anak-card-bottom strong { font-size: .8rem; color: var(--ink-soft); }
-.detail-link { font-size: .74rem; font-weight: 700; color: var(--primary); }
+.anak-card-bottom small { font-size: .62rem; color: var(--muted-2); }
+.anak-card-bottom strong { font-size: .76rem; color: var(--ink-soft); }
+.detail-link { font-size: .7rem; font-weight: 700; color: var(--primary); }
 .detail-link b { margin-left: 4px; transition: margin .16s ease; }
 .anak-card:hover .detail-link b { margin-left: 8px; }
 
-.anak-empty { grid-column: 1 / -1; padding: 56px 24px; }
-.anak-empty h2 { margin: 14px 0 6px; color: var(--ink); font-size: 1.15rem; font-weight: 800; }
-.anak-empty p { margin: 0 auto 18px; max-width: 470px; font-size: .85rem; line-height: 1.6; }
+.anak-empty { grid-column: 1 / -1; padding: 40px 20px; }
+.anak-empty h2 { margin: 12px 0 5px; color: var(--ink); font-size: 1.02rem; font-weight: 800; }
+.anak-empty p { margin: 0 auto 14px; max-width: 440px; font-size: .8rem; line-height: 1.55; }
 .empty-icon {
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: 42px;
+  height: 42px;
   margin: 0 auto;
   border-radius: 50%;
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: 1.2rem;
+  font-size: 1rem;
 }
 .error-state .empty-icon { background: var(--error-soft); color: var(--error); }
 
 /* Skeleton */
 .skeleton-card { display: flex; align-items: center; gap: 14px; pointer-events: none; }
 .skeleton-avatar {
-  width: 58px;
-  height: 58px;
-  flex: 0 0 58px;
-  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 13px;
   background: linear-gradient(90deg, #e8eff9 25%, #f3f7fd 50%, #e8eff9 75%);
   background-size: 200% 100%;
   animation: shimmer 1.3s ease infinite;
@@ -181,5 +181,5 @@
   .anak-card-top { grid-template-columns: auto minmax(0, 1fr); }
   .anak-card-top .status { grid-column: 2; justify-self: start; }
   .anak-card-bottom { align-items: flex-start; flex-direction: column; gap: 10px; }
-  .foto-anak, .placeholder-foto { width: 52px; height: 52px; }
+  .foto-anak, .placeholder-foto { width: 44px; height: 44px; }
 }

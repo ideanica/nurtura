@@ -18,7 +18,7 @@ const ProfilePosyanduPage = {
     const data = { nama_posyandu, username, alamat, desa_kelurahan, deskripsi };
     container.innerHTML = `
       <div class="page-heading profile-heading">
-        <div><span class="eyebrow">Profil fasilitas</span><h1>Profil Posyandu</h1><p>Identitas fasilitas dan akun yang digunakan di Carenest.</p></div>
+        <div><h1>Profil Posyandu</h1><p>Identitas fasilitas dan akun.</p></div>
         <button id="editProfileBtn" class="btn-primary profile-edit-btn" type="button"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit profil</button>
       </div>
       <article class="profile-card">
@@ -55,7 +55,7 @@ const ProfilePosyanduPage = {
     return `<dialog id="editProfileDialog" class="editor-dialog" aria-labelledby="editProfileTitle">
       <form id="profileEditForm" class="dialog-form" novalidate>
         <div class="dialog-heading">
-          <div><span class="eyebrow">Pengaturan profil</span><h2 id="editProfileTitle">Edit Profil Posyandu</h2><p>Perbarui identitas dan informasi fasilitas.</p></div>
+          <div><h2 id="editProfileTitle">Edit Profil Posyandu</h2><p>Perbarui identitas fasilitas.</p></div>
           <button type="button" class="dialog-x" id="closeEditProfile" aria-label="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div class="dialog-grid">
@@ -78,7 +78,7 @@ const ProfilePosyanduPage = {
     const container = document.getElementById("profilePosyanduContainer");
     container.innerHTML = `
       <div class="page-heading profile-heading">
-        <div><span class="eyebrow">Langkah awal</span><h1>Buat Profil Posyandu</h1><p>Lengkapi profil agar dashboard siap digunakan.</p></div>
+        <div><h1>Buat Profil Posyandu</h1><p>Lengkapi profil agar dashboard siap digunakan.</p></div>
       </div>
       <form id="profileEditorForm" class="profile-editor" novalidate>
         <section class="profile-form-section">

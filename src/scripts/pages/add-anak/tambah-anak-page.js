@@ -15,9 +15,8 @@ const TambahAnakPage = {
         <div class="form-container identity-form-container">
           <div class="form-heading">
             <div>
-              <span class="eyebrow">Identitas anak</span>
               <h2>Tambah Data Anak</h2>
-              <p>Simpan data identitas terlebih dahulu. Pengukuran tinggi dan berat ditambahkan lewat pemeriksaan di halaman detail anak.</p>
+              <p>Simpan identitas anak. Pengukuran ditambahkan lewat pemeriksaan.</p>
             </div>
             <span class="required-note">* Wajib diisi</span>
           </div>
@@ -26,12 +25,12 @@ const TambahAnakPage = {
             <section class="form-section form-section-photo">
               <div class="section-copy">
                 <h3>Foto anak</h3>
-                <p>Opsional. Gunakan JPG atau PNG maksimal 2 MB.</p>
+                <p>Opsional. JPG atau PNG, maks. 2 MB.</p>
               </div>
               <div class="photo-upload-row">
                 <label class="photo-dropzone" for="fotoFile">
                   <span class="photo-upload-icon" aria-hidden="true"><i class="fa-solid fa-cloud-arrow-up"></i></span>
-                  <span><strong>Pilih foto anak</strong><small>Foto dapat ditambahkan atau diganti nanti.</small></span>
+                  <span><strong>Pilih foto anak</strong><small>Bisa ditambah atau diganti nanti.</small></span>
                 </label>
                 <input class="sr-only-file" type="file" id="fotoFile" name="fotoFile" accept="image/png,image/jpeg,image/webp" />
                 <div class="preview-container">
@@ -46,7 +45,7 @@ const TambahAnakPage = {
             <section class="form-section">
               <div class="section-copy">
                 <h3>Data anak</h3>
-                <p>Informasi dasar yang tidak berubah pada setiap pemeriksaan.</p>
+                <p>Informasi dasar anak.</p>
               </div>
               <div class="form-grid">
                 <div class="form-group form-group-wide">
@@ -75,7 +74,7 @@ const TambahAnakPage = {
             <section class="form-section">
               <div class="section-copy">
                 <h3>Orang tua / wali</h3>
-                <p>Kontak utama untuk kebutuhan tindak lanjut Posyandu.</p>
+                <p>Kontak utama untuk tindak lanjut.</p>
               </div>
               <div class="form-grid">
                 <div class="form-group">

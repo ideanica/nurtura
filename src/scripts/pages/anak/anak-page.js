@@ -26,9 +26,8 @@ const AnakPage = {
         <div class="anak-page-shell">
           <header class="anak-page-heading">
             <div>
-              <p class="eyebrow">Data identitas & pemeriksaan</p>
               <h1>Data Anak</h1>
-              <p class="page-subtitle">Kelola identitas anak dan buka detail untuk menambahkan pemeriksaan berkala.</p>
+              <p class="page-subtitle">Cari dan kelola data anak.</p>
             </div>
             <a href="#/tambah-anak" class="btn-tambah"><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Anak</a>
           </header>
