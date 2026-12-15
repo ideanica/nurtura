@@ -12,7 +12,7 @@ const StepIndicator = {
     return `<ol class="step-indicator" aria-label="Progres pendaftaran">${steps.map((step, index) => {
       const number = index + 1;
       const state = step.done ? "done" : number === activeStep ? "active" : "";
-      return `<li class="step ${state}" ${number === activeStep ? 'aria-current="step"' : ""}><span class="step-number">${step.done ? "✓" : number}</span><span class="step-label">${step.label}</span></li>`;
+      return `<li class="step ${state}" ${number === activeStep ? 'aria-current="step"' : ""}><span class="step-number">${step.done ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : number}</span><span class="step-label">${step.label}</span></li>`;
     }).join("")}</ol>`;
   },
 };

@@ -20,6 +20,10 @@ async function migrate({ closePool = true } = {}) {
     `);
 
     await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS admin_username_lower_key ON admin (LOWER(username));
+    `);
+
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS anak (
         id SERIAL PRIMARY KEY,
         nama VARCHAR(255) NOT NULL,

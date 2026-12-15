@@ -70,7 +70,7 @@
   transform: translateY(-50%);
 }
 
-.nav-icon { width: 18px; height: 18px; flex: 0 0 18px; }
+.nav-icon { width: 18px; flex: 0 0 18px; font-size: 1rem; text-align: center; }
 
 .nav-divider { height: 1px !important; margin: 12px 12px !important; background: var(--line); }
 .nav-spacer { flex: 1; }

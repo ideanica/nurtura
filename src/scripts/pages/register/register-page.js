@@ -1,8 +1,9 @@
 import RegisterPresenter from "./register-presenter.js";
 import StepIndicator from "../components/StepIndicator.js";
+import { checkUsername } from "../../data/api.js";
 import "../../../styles/auth.css";
 
-const eyeIcon = `<svg class="eye-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>`;
+const eyeIcon = `<i class="fa-solid fa-eye eye-icon" aria-hidden="true"></i>`;
 
 const RegisterPage = {
   render() {
@@ -20,11 +21,11 @@ const RegisterPage = {
             <div class="auth-form-heading"><span class="auth-kicker">Buat akun</span><h2>Registrasi Carenest</h2><p>Nama Posyandu digunakan sebagai identitas fasilitas. Username digunakan khusus untuk masuk ke akun.</p></div>
             <form id="registerForm" class="auth-form-card" novalidate>
               <label class="auth-field" for="namaPosyandu"><span>Nama Posyandu</span><input id="namaPosyandu" name="namaPosyandu" type="text" autocomplete="organization" maxlength="100" placeholder="Contoh: Posyandu Melati" required /></label>
-              <label class="auth-field" for="username"><span>Username</span><input id="username" name="username" type="text" autocomplete="username" maxlength="100" placeholder="Contoh: posyandumelati" required /><small>Username ini yang digunakan saat login.</small></label>
+              <label class="auth-field" for="username"><span>Username</span><input id="username" name="username" type="text" autocomplete="username" maxlength="100" placeholder="Contoh: posyandumelati" required /><small>Username ini yang digunakan saat login.</small><small id="usernameStatus" class="field-status" aria-live="polite"></small></label>
               <label class="auth-field" for="password"><span>Password</span><div class="password-wrapper"><input id="password" name="password" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter" required /><button class="toggle-password" type="button" data-target="password" aria-label="Tampilkan password">${eyeIcon}</button></div></label>
               <label class="auth-field" for="confirmPassword"><span>Konfirmasi password</span><div class="password-wrapper"><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Ulangi password" required /><button class="toggle-password" type="button" data-target="confirmPassword" aria-label="Tampilkan password">${eyeIcon}</button></div></label>
               <p id="registerError" class="auth-message" role="alert" aria-live="polite"></p>
-              <button type="submit" id="submitBtn" class="auth-submit"><span>Buat akun</span><b aria-hidden="true">→</b></button>
+              <button type="submit" id="submitBtn" class="auth-submit"><span>Buat akun</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
               <p class="auth-switch">Sudah punya akun? <a href="#/login">Masuk</a></p>
             </form>
           </div>
@@ -41,10 +42,51 @@ const RegisterPage = {
       const input = document.getElementById(button.dataset.target);
       const show = input.type === "password";
       input.type = show ? "text" : "password";
+      const iconEl = button.querySelector("i");
+      if (iconEl) iconEl.className = `fa-solid ${show ? "fa-eye-slash" : "fa-eye"} eye-icon`;
       button.setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password");
     }));
     const form = document.getElementById("registerForm");
     const submitBtn = document.getElementById("submitBtn");
+    const usernameInput = form.username;
+    const usernameStatus = document.getElementById("usernameStatus");
+    let usernameTimer;
+    let usernameState = { checking: false, available: true, value: "" };
+    const setUsernameStatus = (text, state = "") => {
+      if (!usernameStatus) return;
+      usernameStatus.textContent = text;
+      usernameStatus.className = `field-status${state ? ` is-${state}` : ""}`;
+    };
+    const runUsernameCheck = async () => {
+      const value = usernameInput.value.trim();
+      if (!/^[a-zA-Z0-9._-]{3,100}$/.test(value)) { setUsernameStatus(""); return; }
+      if (usernameState.checking && usernameState.value === value) return;
+      if (usernameState.value === value && usernameState.available === false) return;
+      usernameState = { checking: true, available: false, value };
+      setUsernameStatus("Memeriksa ketersediaan username...", "loading");
+      try {
+        const result = await checkUsername(value);
+        if (usernameInput.value.trim() !== value) return;
+        usernameState = { checking: false, available: Boolean(result.available), value };
+        if (result.available) setUsernameStatus("Username tersedia.", "success");
+        else setUsernameStatus("Username sudah digunakan. Gunakan username lain.", "error");
+      } catch {
+        if (usernameInput.value.trim() !== value) return;
+        usernameState = { checking: false, available: true, value };
+        setUsernameStatus("");
+      }
+    };
+    usernameInput.addEventListener("input", () => {
+      clearTimeout(usernameTimer);
+      const value = usernameInput.value.trim();
+      usernameState = { checking: false, available: true, value };
+      setUsernameStatus("");
+      usernameTimer = setTimeout(runUsernameCheck, 450);
+    });
+    usernameInput.addEventListener("blur", () => {
+      clearTimeout(usernameTimer);
+      if (usernameInput.value.trim()) runUsernameCheck();
+    });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const namaPosyandu = form.namaPosyandu.value.trim();
@@ -56,6 +98,22 @@ const RegisterPage = {
       if (!/^[a-zA-Z0-9._-]{3,100}$/.test(username)) { this.showError("Username minimal 3 karakter dan hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda minus."); return; }
       if (password.length < 6) { this.showError("Password minimal 6 karakter."); return; }
       if (password !== confirmPassword) { this.showError("Password dan konfirmasi password tidak sama."); return; }
+      clearTimeout(usernameTimer);
+      usernameState = { checking: true, available: false, value: username };
+      setUsernameStatus("Memeriksa ketersediaan username...", "loading");
+      try {
+        const availability = await checkUsername(username);
+        if (!availability.available) {
+          usernameState = { checking: false, available: false, value: username };
+          setUsernameStatus("Username sudah digunakan. Gunakan username lain.", "error");
+          this.showError("Username sudah digunakan. Gunakan username lain.");
+          return;
+        }
+        usernameState = { checking: false, available: true, value: username };
+        setUsernameStatus("Username tersedia.", "success");
+      } catch {
+        usernameState = { checking: false, available: true, value: username };
+      }
       submitBtn.disabled = true; submitBtn.querySelector("span").textContent = "Mendaftarkan...";
       await this.presenter.handleRegister({ namaPosyandu, username, password });
       submitBtn.disabled = false; submitBtn.querySelector("span").textContent = "Buat akun";

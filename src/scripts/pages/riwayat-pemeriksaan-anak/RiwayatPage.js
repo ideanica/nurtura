@@ -41,7 +41,7 @@ const RiwayatPage = {
           </div>
           <div class="page-heading-actions">
             <div class="page-count" id="historyCount" aria-live="polite">Memuat data...</div>
-            <a href="#/anak" class="btn-secondary">← Data Anak</a>
+            <a href="#/anak" class="btn-secondary"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Data Anak</a>
           </div>
         </div>
         <div id="riwayatContent">
@@ -70,7 +70,7 @@ const RiwayatPage = {
         <!-- Confirm delete dialog -->
         <dialog id="deleteRiwayatDialog" class="confirm-dialog" aria-labelledby="deleteRiwayatTitle">
           <div class="confirm-dialog-body">
-            <span class="confirm-icon" aria-hidden="true">!</span>
+            <span class="confirm-icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span>
             <div>
               <h2 id="deleteRiwayatTitle">Hapus data pemeriksaan?</h2>
               <p>Catatan pemeriksaan ini akan dihapus permanen. Status terbaru anak akan diperbarui ke pemeriksaan sebelumnya.</p>

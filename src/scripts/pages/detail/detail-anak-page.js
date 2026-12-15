@@ -82,8 +82,8 @@ const DetailAnakPage = {
         </div>
         <div class="detail-top-actions">
           <span class="status ${statusClass(currentStatus)}">${esc(currentStatus)}</span>
-          <button id="editIdentityButton" class="btn-secondary" type="button">Edit Identitas</button>
-          <button id="addCheckupButton" class="btn-primary" type="button">+ Tambah Pemeriksaan</button>
+          <button id="editIdentityButton" class="btn-secondary" type="button"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit Identitas</button>
+          <button id="addCheckupButton" class="btn-primary" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Pemeriksaan</button>
         </div>
       </div>
 
@@ -110,7 +110,7 @@ const DetailAnakPage = {
           <div class="metric-card"><span>Tinggi badan</span><strong>${esc(latest.tinggi_badan)} <small>cm</small></strong></div>
           <div class="metric-card"><span>Berat badan</span><strong>${esc(latest.berat_badan)} <small>kg</small></strong></div>
           <div class="metric-card"><span>Lingkar kepala</span><strong>${latest.lingkar_kepala == null ? "-" : esc(latest.lingkar_kepala)} <small>${latest.lingkar_kepala == null ? "" : "cm"}</small></strong></div>
-        </div>` : `<div class="checkup-empty"><div><strong>Belum ada pemeriksaan untuk ${esc(child.nama)}.</strong><p>Identitas anak sudah tersimpan. Tambahkan tinggi dan berat badan saat pemeriksaan pertama dilakukan.</p></div><button id="addCheckupEmptyButton" class="btn-primary" type="button">+ Tambah pemeriksaan pertama</button></div>`}
+        </div>` : `<div class="checkup-empty"><div><strong>Belum ada pemeriksaan untuk ${esc(child.nama)}.</strong><p>Identitas anak sudah tersimpan. Tambahkan tinggi dan berat badan saat pemeriksaan pertama dilakukan.</p></div><button id="addCheckupEmptyButton" class="btn-primary" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah pemeriksaan pertama</button></div>`}
       </section>
 
       <section class="history-section immunization-section">
@@ -133,11 +133,11 @@ const DetailAnakPage = {
         </div>
       </section>
 
-      <div class="detail-actions"><button id="backButton" class="btn-back" type="button">← Kembali ke Data Anak</button><button id="hapusButton" class="btn-hapus" type="button">Hapus Anak</button></div>
+      <div class="detail-actions"><button id="backButton" class="btn-back" type="button"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke Data Anak</button><button id="hapusButton" class="btn-hapus" type="button">Hapus Anak</button></div>
 
       ${this._identityDialog(child)}
       ${this._checkupDialog(child)}
-      <dialog id="deleteDialog" class="confirm-dialog" aria-labelledby="deleteTitle"><div class="confirm-dialog-body"><span class="confirm-icon" aria-hidden="true">!</span><div><h2 id="deleteTitle">Hapus data ${esc(child.nama)}?</h2><p>Identitas anak dan seluruh riwayat pemeriksaannya akan ikut terhapus dan tidak dapat dikembalikan.</p><p id="deleteMessage" class="dialog-message" role="alert" aria-live="polite"></p></div></div><div class="confirm-dialog-actions"><button id="cancelDelete" class="btn-back" type="button">Batal</button><button id="confirmDelete" class="btn-hapus" type="button">Ya, hapus anak</button></div></dialog>`;
+      <dialog id="deleteDialog" class="confirm-dialog" aria-labelledby="deleteTitle"><div class="confirm-dialog-body"><span class="confirm-icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span><div><h2 id="deleteTitle">Hapus data ${esc(child.nama)}?</h2><p>Identitas anak dan seluruh riwayat pemeriksaannya akan ikut terhapus dan tidak dapat dikembalikan.</p><p id="deleteMessage" class="dialog-message" role="alert" aria-live="polite"></p></div></div><div class="confirm-dialog-actions"><button id="cancelDelete" class="btn-back" type="button">Batal</button><button id="confirmDelete" class="btn-hapus" type="button">Ya, hapus anak</button></div></dialog>`;
   },
 
   _identityDialog(child) {
@@ -145,7 +145,7 @@ const DetailAnakPage = {
     const photoSrc = child.foto_url?.trim() ? esc(child.foto_url) : "/images/profile-posyandu.jpg";
     return `<dialog id="identityDialog" class="editor-dialog">
       <form id="identityForm" class="dialog-form">
-        <div class="dialog-heading"><div><span class="eyebrow">Data tetap</span><h2>Edit Identitas Anak</h2><p>Perubahan di sini tidak mengubah riwayat pemeriksaan.</p></div><button type="button" class="dialog-x" id="closeIdentityDialog" aria-label="Tutup">×</button></div>
+        <div class="dialog-heading"><div><span class="eyebrow">Data tetap</span><h2>Edit Identitas Anak</h2><p>Perubahan di sini tidak mengubah riwayat pemeriksaan.</p></div><button type="button" class="dialog-x" id="closeIdentityDialog" aria-label="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
 
         <div class="identity-photo-row">
           <img id="identityPhotoPreview" src="${photoSrc}" alt="Foto anak" class="identity-photo-thumb" onerror="this.src='/images/profile-posyandu.jpg'" />
@@ -175,7 +175,7 @@ const DetailAnakPage = {
   _checkupDialog(child) {
     return `<dialog id="checkupDialog" class="editor-dialog">
       <form id="checkupForm" class="dialog-form">
-        <div class="dialog-heading"><div><span class="eyebrow">Riwayat baru</span><h2>Tambah Pemeriksaan</h2><p>Pengukuran sebelumnya tidak akan dihapus atau ditimpa.</p></div><button type="button" class="dialog-x" id="closeCheckupDialog" aria-label="Tutup">×</button></div>
+        <div class="dialog-heading"><div><span class="eyebrow">Riwayat baru</span><h2>Tambah Pemeriksaan</h2><p>Pengukuran sebelumnya tidak akan dihapus atau ditimpa.</p></div><button type="button" class="dialog-x" id="closeCheckupDialog" aria-label="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
         <div class="checkup-child-chip"><strong>${esc(child.nama)}</strong><span>${child.nomor_identitas ? esc(child.nomor_identitas) : `ID ${esc(child.id)}`}</span></div>
         <div class="dialog-grid">
           <label class="dialog-field dialog-wide"><span>Tanggal pemeriksaan *</span><input type="date" id="tanggalPemeriksaan" name="tanggal_pemeriksaan" required /></label>

@@ -19,7 +19,7 @@ const WelcomePage = {
               <span class="auth-kicker">Selesai</span>
               <h2>Selamat datang di Carenest</h2>
               <p>Registrasi dan profil Posyandu sudah lengkap. Anda sekarang dapat mulai mencatat dan memantau pertumbuhan anak.</p>
-              <button id="lanjutBtn" class="auth-submit" type="button"><span>Buka dashboard</span><b aria-hidden="true">→</b></button>
+              <button id="lanjutBtn" class="auth-submit" type="button"><span>Buka dashboard</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
             </div>
           </div>
         </main>

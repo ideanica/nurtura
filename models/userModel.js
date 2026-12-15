@@ -1,7 +1,7 @@
 const db = require('../config/database');
 
 exports.findByUsername = async (username) => {
-  const result = await db.query('SELECT * FROM admin WHERE username = $1', [username]);
+  const result = await db.query('SELECT * FROM admin WHERE LOWER(username) = LOWER($1)', [username]);
   return result.rows[0];
 };
 

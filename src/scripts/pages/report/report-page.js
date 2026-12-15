@@ -34,10 +34,10 @@ const ReportPage = {
             <p>Pemeriksaan terbaru setiap anak. Anak yang belum diperiksa tetap tercatat tanpa nilai pengukuran palsu.</p>
           </div>
           <div class="page-count" id="reportCount" aria-live="polite">Memuat data...</div>
-          <button id="exportCsvButton" class="btn-secondary" type="button">Unduh CSV pemeriksaan</button>
+          <button id="exportCsvButton" class="btn-secondary" type="button"><i class="fa-solid fa-download" aria-hidden="true"></i> Unduh CSV pemeriksaan</button>
         </div>
         <div class="search-container report-search" role="search">
-          <span class="search-icon" aria-hidden="true">⌕</span>
+          <span class="search-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
           <input type="search" id="searchInput" aria-label="Cari data anak" placeholder="Cari nama, identitas, alamat, atau status..." autocomplete="off" />
           <button id="clearSearch" class="clear-search" type="button" aria-label="Hapus pencarian" hidden>Hapus</button>
         </div>

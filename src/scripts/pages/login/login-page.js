@@ -1,7 +1,7 @@
 import LoginPresenter from "./login-presenter.js";
 import "../../../styles/auth.css";
 
-const eyeIcon = `<svg class="eye-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>`;
+const eyeIcon = `<i class="fa-solid fa-eye eye-icon" aria-hidden="true"></i>`;
 
 const LoginPage = {
   render() {
@@ -25,7 +25,7 @@ const LoginPage = {
               <label class="auth-field" for="username"><span>Username</span><input id="username" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required /></label>
               <label class="auth-field" for="password"><span>Password</span><div class="password-wrapper"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required /><button class="toggle-password" type="button" aria-label="Tampilkan password">${eyeIcon}</button></div></label>
               <p id="loginError" class="auth-message" role="alert" aria-live="polite"></p>
-              <button type="submit" class="auth-submit"><span>Masuk</span><b aria-hidden="true">→</b></button>
+              <button type="submit" class="auth-submit"><span>Masuk</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
               <div id="loginLoading" class="spinner" hidden></div>
               <p class="auth-switch">Belum punya akun? <a href="#/register">Buat akun</a></p>
             </form>
@@ -46,6 +46,8 @@ const LoginPage = {
     document.querySelector(".toggle-password")?.addEventListener("click", (event) => {
       const show = password.type === "password";
       password.type = show ? "text" : "password";
+      const iconEl = event.currentTarget.querySelector("i");
+      if (iconEl) iconEl.className = `fa-solid ${show ? "fa-eye-slash" : "fa-eye"} eye-icon`;
       event.currentTarget.setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password");
     });
     form.addEventListener("submit", async (event) => {

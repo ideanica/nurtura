@@ -122,7 +122,7 @@ const DashboardPage = {
 
       <div id="anak-modal" class="anak-modal hidden">
         <div class="modal">
-          <div class="modal-header"><h2 id="modal-title">Daftar Anak</h2><button class="modal-close" onclick="closeDashboardModal()" aria-label="Tutup">×</button></div>
+          <div class="modal-header"><h2 id="modal-title">Daftar Anak</h2><button class="modal-close" onclick="closeDashboardModal()" aria-label="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
           <div class="modal-body" id="modal-list"></div>
         </div>
       </div>`;
@@ -266,7 +266,7 @@ function tampilkanModal(data, status, tahunAktif) {
         >
           <div class="anak-item-header"><strong>${escHtml(anak.nama)}</strong></div>
           <div class="anak-item-body">${escHtml(anak.jenis_kelamin)} · Umur: ${escHtml(String(anak.umur_bulan ?? "-"))} bln · TB: ${escHtml(String(anak.tinggi_badan ?? "-"))} cm · BB: ${escHtml(String(anak.berat_badan ?? "-"))} kg</div>
-          <div class="anak-item-footer">Pemeriksaan terakhir: ${escHtml(tanggal)} <span class="modal-detail-hint">Buka detail →</span></div>
+          <div class="anak-item-footer">Pemeriksaan terakhir: ${escHtml(tanggal)} <span class="modal-detail-hint">Buka detail <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></div>
         </button>`;
       }).join("");
 

@@ -30,7 +30,7 @@ const TambahAnakPage = {
               </div>
               <div class="photo-upload-row">
                 <label class="photo-dropzone" for="fotoFile">
-                  <span class="photo-upload-icon" aria-hidden="true">＋</span>
+                  <span class="photo-upload-icon" aria-hidden="true"><i class="fa-solid fa-cloud-arrow-up"></i></span>
                   <span><strong>Pilih foto anak</strong><small>Foto dapat ditambahkan atau diganti nanti.</small></span>
                 </label>
                 <input class="sr-only-file" type="file" id="fotoFile" name="fotoFile" accept="image/png,image/jpeg,image/webp" />

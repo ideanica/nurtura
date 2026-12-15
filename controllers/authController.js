@@ -38,8 +38,32 @@ const register = async (req, res) => {
 
     res.status(201).json({ error: false, message: 'User Created' });
   } catch (error) {
+    if (error.code === '23505') {
+      return res.status(409).json({ error: true, message: 'Username sudah digunakan.' });
+    }
     console.error('❌ Gagal registrasi:', error);
     res.status(500).json({ error: true, message: 'Registrasi gagal. Coba lagi.' });
+  }
+};
+
+// 🔎 CEK KETERSEDIAAN USERNAME
+const checkUsername = async (req, res) => {
+  const username = typeof req.query.username === 'string' ? req.query.username.trim() : '';
+
+  if (!USERNAME_PATTERN.test(username)) {
+    return res.status(400).json({
+      error: true,
+      available: false,
+      message: 'Username minimal 3 karakter dan hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda minus.',
+    });
+  }
+
+  try {
+    const userExist = await userModel.findByUsername(username);
+    res.status(200).json({ error: false, available: !userExist });
+  } catch (error) {
+    console.error('❌ Gagal memeriksa username:', error);
+    res.status(500).json({ error: true, message: 'Gagal memeriksa username. Coba lagi.' });
   }
 };
 
@@ -119,6 +143,7 @@ const logout = (req, res) => {
 
 module.exports = {
   register,
+  checkUsername,
   login,
   getProfile,
   logout

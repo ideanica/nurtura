@@ -164,7 +164,7 @@
   cursor: pointer;
 }
 .toggle-password:hover { background: var(--primary-soft); color: var(--primary-strong); }
-.eye-icon { width: 19px; height: 19px; }
+.eye-icon { font-size: 1rem; }
 
 .auth-submit {
   min-height: 48px;
@@ -176,6 +176,7 @@
   font-size: .88rem;
   font-weight: 700;
 }
+.auth-submit i { font-size: .95rem; }
 .auth-submit b { font-size: 1.05rem; font-weight: 600; }
 .auth-submit:hover { box-shadow: 0 12px 24px -14px rgba(37, 99, 235, .65); }
 

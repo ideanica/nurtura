@@ -3,6 +3,7 @@ import CONFIG from '../config.js';
 const ENDPOINTS = {
   LOGIN: `${CONFIG.BASE_URL}/auth/login`,
   REGISTER: `${CONFIG.BASE_URL}/auth/register`,
+  CHECK_USERNAME: `${CONFIG.BASE_URL}/auth/check-username`,
 };
 
 async function requestJson(url, options, fallbackMessage) {
@@ -53,6 +54,14 @@ export async function login({ username, password }) {
       body: JSON.stringify({ username, password }),
     },
     'Login gagal'
+  );
+}
+
+export async function checkUsername(username) {
+  return requestJson(
+    `${ENDPOINTS.CHECK_USERNAME}?username=${encodeURIComponent(username)}`,
+    { headers: { Accept: 'application/json' } },
+    'Gagal memeriksa username'
   );
 }
 

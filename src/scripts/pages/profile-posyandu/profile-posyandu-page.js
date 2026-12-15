@@ -2,26 +2,136 @@ import ProfilePosyanduPresenter from "./profile-posyandu-presenter";
 import "../../../styles/profile-posyandu.css";
 
 const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
-const DEFAULT_PHOTO = "/images/profile-posyandu.jpg";
+const initialOf = (name = "") => (String(name || "P").trim().charAt(0) || "P").toUpperCase();
 
 const ProfilePosyanduPage = {
-  async render() { return `<section class="profile-posyandu page-shell"><div id="profilePosyanduContainer" class="profile-workspace" aria-live="polite"><div class="profile-loading"><span class="profile-spinner"></span><div><strong>Memuat profil Posyandu</strong><small>Menyiapkan informasi profil…</small></div></div></div></section>`; },
+  async render() {
+    return `<section class="profile-posyandu page-shell"><div id="profilePosyanduContainer" class="profile-workspace" aria-live="polite"><div class="profile-loading"><span class="profile-spinner"></span><div><strong>Memuat profil Posyandu</strong><small>Menyiapkan informasi profil…</small></div></div></div></section>`;
+  },
+
   async afterRender() { await ProfilePosyanduPresenter.init(this); },
-  renderProfile({ nama_posyandu, username, alamat, desa_kelurahan, foto_url, deskripsi }) {
+
+  renderProfile({ nama_posyandu, username, alamat, desa_kelurahan, deskripsi }) {
     const container = document.getElementById("profilePosyanduContainer");
     const name = escapeHtml(nama_posyandu || "Posyandu");
-    const photo = foto_url?.trim() ? escapeHtml(foto_url) : DEFAULT_PHOTO;
     const fullAddress = [alamat, desa_kelurahan].filter(Boolean).join(", ");
-    container.innerHTML = `<div class="page-heading profile-heading"><div><span class="eyebrow">Profil fasilitas</span><h1>Profil Posyandu</h1><p>Identitas fasilitas dan akun yang digunakan di Carenest.</p></div><button id="editProfileBtn" class="btn-primary profile-edit-btn" type="button">Edit profil</button></div><article class="profile-card"><div class="profile-hero"><img src="${photo}" alt="Foto ${name}" class="posyandu-photo" onerror="this.src='${DEFAULT_PHOTO}'"><div class="profile-identity"><span class="profile-status"><i></i> Profil aktif</span><h2>${name}</h2><p>${escapeHtml(fullAddress || "Alamat belum ditambahkan")}</p></div></div><div class="profile-details"><div class="profile-detail"><span>Nama Posyandu</span><strong>${name}</strong></div><div class="profile-detail"><span>Username akun</span><strong>${escapeHtml(username || "-")}</strong></div><div class="profile-detail"><span>Alamat</span><strong>${escapeHtml(alamat || "-")}</strong></div><div class="profile-detail"><span>Desa / Kelurahan</span><strong>${escapeHtml(desa_kelurahan || "Belum diisi")}</strong></div><div class="profile-detail profile-detail-wide"><span>Deskripsi</span><p>${escapeHtml(deskripsi || "Belum ada deskripsi Posyandu.")}</p></div></div></article>`;
-    document.getElementById("editProfileBtn")?.addEventListener("click", () => this.renderEditForm({ nama_posyandu, username, alamat, desa_kelurahan, foto_url, deskripsi }));
+    const data = { nama_posyandu, username, alamat, desa_kelurahan, deskripsi };
+    container.innerHTML = `
+      <div class="page-heading profile-heading">
+        <div><span class="eyebrow">Profil fasilitas</span><h1>Profil Posyandu</h1><p>Identitas fasilitas dan akun yang digunakan di Carenest.</p></div>
+        <button id="editProfileBtn" class="btn-primary profile-edit-btn" type="button"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit profil</button>
+      </div>
+      <article class="profile-card">
+        <div class="profile-hero">
+          <div class="posyandu-photo posyandu-monogram" aria-hidden="true">${escapeHtml(initialOf(nama_posyandu))}</div>
+          <div class="profile-identity"><span class="profile-status"><i></i> Profil aktif</span><h2>${name}</h2><p>${escapeHtml(fullAddress || "Alamat belum ditambahkan")}</p></div>
+        </div>
+        <div class="profile-details">
+          <div class="profile-detail"><span>Nama Posyandu</span><strong>${name}</strong></div>
+          <div class="profile-detail"><span>Username akun</span><strong>${escapeHtml(username || "-")}</strong></div>
+          <div class="profile-detail"><span>Alamat</span><strong>${escapeHtml(alamat || "-")}</strong></div>
+          <div class="profile-detail"><span>Desa / Kelurahan</span><strong>${escapeHtml(desa_kelurahan || "Belum diisi")}</strong></div>
+          <div class="profile-detail profile-detail-wide"><span>Deskripsi</span><p>${escapeHtml(deskripsi || "Belum ada deskripsi Posyandu.")}</p></div>
+        </div>
+      </article>
+      ${this._editDialog(data)}`;
+
+    const dialog = document.getElementById("editProfileDialog");
+    const form = document.getElementById("profileEditForm");
+    const description = document.getElementById("deskripsi");
+    description?.addEventListener("input", () => {
+      const count = document.getElementById("descriptionCount");
+      if (count) count.textContent = description.value.length;
+    });
+    document.getElementById("editProfileBtn")?.addEventListener("click", () => dialog?.showModal());
+    document.getElementById("closeEditProfile")?.addEventListener("click", () => dialog?.close());
+    document.getElementById("cancelEditProfile")?.addEventListener("click", () => dialog?.close());
+    form?.addEventListener("submit", (event) => this._submitForm(event, true));
   },
-  renderCreateForm() { this._renderForm({ mode: "create" }); }, renderEditForm(data) { this._renderForm({ mode: "edit", data }); },
-  _renderForm({ mode, data = {} }) {
-    const isEdit = mode === "edit", container = document.getElementById("profilePosyanduContainer"), photo = data.foto_url?.trim() ? escapeHtml(data.foto_url) : DEFAULT_PHOTO;
-    container.innerHTML = `<div class="page-heading profile-heading"><div><span class="eyebrow">${isEdit ? "Pengaturan profil" : "Langkah awal"}</span><h1>${isEdit ? "Edit Profil Posyandu" : "Buat Profil Posyandu"}</h1><p>${isEdit ? "Perbarui identitas dan informasi Posyandu." : "Lengkapi profil agar dashboard siap digunakan."}</p></div></div><form id="profileEditorForm" class="profile-editor" novalidate><section class="profile-form-section"><div class="section-copy"><h2>Foto Posyandu</h2><p>Gunakan foto lokasi atau identitas Posyandu. Maksimal 2 MB.</p></div><div class="profile-photo-editor"><img id="previewFoto" class="profile-photo-preview" src="${photo}" alt="Preview foto Posyandu"><div><label for="fotoFile" class="profile-upload-button">Pilih foto</label><input class="sr-only-file" type="file" id="fotoFile" accept="image/png,image/jpeg,image/webp"><p id="uploadStatus" class="field-status">JPG, PNG, atau WebP</p><input type="hidden" id="fotoUrl" value="${escapeHtml(data.foto_url || "")}"></div></div></section><section class="profile-form-section"><div class="section-copy"><h2>Informasi utama</h2><p>Data ini akan tampil sebagai identitas fasilitas.</p></div><div class="profile-fields">${isEdit && data.username ? `<label>Username akun<input value="${escapeHtml(data.username)}" disabled aria-describedby="usernameHint"><small id="usernameHint" class="profile-field-hint">Username login dikelola sebagai data akun dan tidak diubah dari profil fasilitas.</small></label>` : ""}<label>Nama Posyandu <span>*</span><input id="namaPosyandu" maxlength="100" value="${escapeHtml(data.nama_posyandu || "")}" placeholder="Contoh: Posyandu Melati" required></label><label>Alamat <span>*</span><input id="alamat" maxlength="220" value="${escapeHtml(data.alamat || "")}" placeholder="Contoh: Jl. Kesehatan No. 1" required></label><label>Desa / Kelurahan <span>*</span><input id="desaKelurahan" maxlength="150" value="${escapeHtml(data.desa_kelurahan || "")}" placeholder="Contoh: Sukamaju" required></label><label>Deskripsi <span>*</span><textarea id="deskripsi" maxlength="700" placeholder="Ceritakan secara singkat layanan Posyandu" required>${escapeHtml(data.deskripsi || "")}</textarea><small class="character-hint"><b id="descriptionCount">${String(data.deskripsi || "").length}</b>/700 karakter</small></label></div></section><div id="profileMessage" class="form-message" role="status" aria-live="polite"></div><div class="profile-form-actions">${isEdit ? '<button type="button" id="cancelEditBtn" class="btn-secondary">Batal</button>' : ''}<button type="submit" id="saveProfileBtn" class="btn-primary">${isEdit ? "Simpan perubahan" : "Simpan profil"}</button></div></form>`;
-    this._setupFotoUpload(); const description = document.getElementById("deskripsi"); description.addEventListener("input", () => { document.getElementById("descriptionCount").textContent = description.value.length; }); document.getElementById("cancelEditBtn")?.addEventListener("click", () => ProfilePosyanduPresenter.init(this)); document.getElementById("profileEditorForm").addEventListener("submit", (event) => this._submitForm(event, isEdit));
+
+  renderCreateForm() { this._renderCreateForm(); },
+
+  _editDialog(data = {}) {
+    return `<dialog id="editProfileDialog" class="editor-dialog" aria-labelledby="editProfileTitle">
+      <form id="profileEditForm" class="dialog-form" novalidate>
+        <div class="dialog-heading">
+          <div><span class="eyebrow">Pengaturan profil</span><h2 id="editProfileTitle">Edit Profil Posyandu</h2><p>Perbarui identitas dan informasi fasilitas.</p></div>
+          <button type="button" class="dialog-x" id="closeEditProfile" aria-label="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div class="dialog-grid">
+          ${data.username ? `<label class="dialog-field dialog-wide"><span>Username akun</span><input value="${escapeHtml(data.username)}" disabled aria-describedby="usernameHint" /><small id="usernameHint" class="profile-field-hint">Username login dikelola sebagai data akun dan tidak diubah dari profil fasilitas.</small></label>` : ""}
+          <label class="dialog-field dialog-wide"><span>Nama Posyandu *</span><input id="namaPosyandu" maxlength="100" value="${escapeHtml(data.nama_posyandu || "")}" placeholder="Contoh: Posyandu Melati" required /></label>
+          <label class="dialog-field"><span>Alamat *</span><input id="alamat" maxlength="220" value="${escapeHtml(data.alamat || "")}" placeholder="Contoh: Jl. Kesehatan No. 1" required /></label>
+          <label class="dialog-field"><span>Desa / Kelurahan *</span><input id="desaKelurahan" maxlength="150" value="${escapeHtml(data.desa_kelurahan || "")}" placeholder="Contoh: Sukamaju" required /></label>
+          <label class="dialog-field dialog-wide"><span>Deskripsi *</span><textarea id="deskripsi" maxlength="700" placeholder="Ceritakan secara singkat layanan Posyandu" required>${escapeHtml(data.deskripsi || "")}</textarea><small class="character-hint"><b id="descriptionCount">${String(data.deskripsi || "").length}</b>/700 karakter</small></label>
+        </div>
+        <p id="profileMessage" class="dialog-message" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button type="button" id="cancelEditProfile" class="btn-secondary">Batal</button>
+          <button type="submit" id="saveProfileBtn" class="btn-primary save-action"><span>Simpan perubahan</span></button>
+        </div>
+      </form>
+    </dialog>`;
   },
-  async _submitForm(event, isEdit) { event.preventDefault(); const form = event.currentTarget, message = document.getElementById("profileMessage"), button = document.getElementById("saveProfileBtn"); if (!form.checkValidity()) { form.reportValidity(); return; } if (button.dataset.uploading === "true") { message.className = "form-message is-error"; message.textContent = "Tunggu sampai foto selesai diunggah."; return; } const profileData = { nama_posyandu: document.getElementById("namaPosyandu").value.trim(), alamat: document.getElementById("alamat").value.trim(), desa_kelurahan: document.getElementById("desaKelurahan").value.trim(), foto_url: document.getElementById("fotoUrl").value, deskripsi: document.getElementById("deskripsi").value.trim() }; button.disabled = true; button.textContent = "Menyimpan…"; message.textContent = ""; try { if (isEdit) await ProfilePosyanduPresenter.updateProfile(profileData); else await ProfilePosyanduPresenter.saveProfile(profileData); } catch (error) { button.disabled = false; button.textContent = isEdit ? "Simpan perubahan" : "Simpan profil"; message.className = "form-message is-error"; message.textContent = error.message || "Profil gagal disimpan. Coba lagi."; } },
-  _setupFotoUpload() { const input = document.getElementById("fotoFile"), preview = document.getElementById("previewFoto"), hidden = document.getElementById("fotoUrl"), status = document.getElementById("uploadStatus"), save = document.getElementById("saveProfileBtn"); input.addEventListener("change", async () => { const file = input.files?.[0]; if (!file) return; if (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024) { input.value = ""; status.className = "field-status is-error"; status.textContent = "Gunakan file gambar maksimal 2 MB."; return; } preview.src = URL.createObjectURL(file); status.className = "field-status is-loading"; status.textContent = "Mengunggah foto…"; save.dataset.uploading = "true"; save.disabled = true; const cloudForm = new FormData(); cloudForm.append("file", file); cloudForm.append("upload_preset", "stunting_anak"); try { const response = await fetch("https://api.cloudinary.com/v1_1/dydfth7zs/image/upload", { method: "POST", body: cloudForm }); if (!response.ok) throw new Error("Upload gagal"); const result = await response.json(); if (!result.secure_url) throw new Error("URL foto tidak tersedia"); hidden.value = result.secure_url; status.className = "field-status is-success"; status.textContent = "Foto berhasil diunggah."; } catch { hidden.value = ""; status.className = "field-status is-error"; status.textContent = "Foto gagal diunggah. Coba pilih ulang."; } finally { save.dataset.uploading = "false"; save.disabled = false; } }); },
+
+  _renderCreateForm() {
+    const container = document.getElementById("profilePosyanduContainer");
+    container.innerHTML = `
+      <div class="page-heading profile-heading">
+        <div><span class="eyebrow">Langkah awal</span><h1>Buat Profil Posyandu</h1><p>Lengkapi profil agar dashboard siap digunakan.</p></div>
+      </div>
+      <form id="profileEditorForm" class="profile-editor" novalidate>
+        <section class="profile-form-section">
+          <div class="section-copy"><h2>Informasi utama</h2><p>Data ini akan tampil sebagai identitas fasilitas.</p></div>
+          <div class="profile-fields">
+            <label>Nama Posyandu <span>*</span><input id="namaPosyandu" maxlength="100" placeholder="Contoh: Posyandu Melati" required /></label>
+            <label>Alamat <span>*</span><input id="alamat" maxlength="220" placeholder="Contoh: Jl. Kesehatan No. 1" required /></label>
+            <label>Desa / Kelurahan <span>*</span><input id="desaKelurahan" maxlength="150" placeholder="Contoh: Sukamaju" required /></label>
+            <label>Deskripsi <span>*</span><textarea id="deskripsi" maxlength="700" placeholder="Ceritakan secara singkat layanan Posyandu" required></textarea><small class="character-hint"><b id="descriptionCount">0</b>/700 karakter</small></label>
+          </div>
+        </section>
+        <div class="profile-form-actions">
+          <p id="profileMessage" class="form-message" role="status" aria-live="polite"></p>
+          <button type="submit" id="saveProfileBtn" class="btn-primary"><span>Simpan profil</span></button>
+        </div>
+      </form>`;
+
+    const form = document.getElementById("profileEditorForm");
+    const description = document.getElementById("deskripsi");
+    description?.addEventListener("input", () => {
+      const count = document.getElementById("descriptionCount");
+      if (count) count.textContent = description.value.length;
+    });
+    form?.addEventListener("submit", (event) => this._submitForm(event, false));
+  },
+
+  async _submitForm(event, isEdit) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const message = document.getElementById("profileMessage");
+    const button = document.getElementById("saveProfileBtn");
+    const label = button?.querySelector("span") || button;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    const profileData = {
+      nama_posyandu: document.getElementById("namaPosyandu").value.trim(),
+      alamat: document.getElementById("alamat").value.trim(),
+      desa_kelurahan: document.getElementById("desaKelurahan").value.trim(),
+      deskripsi: document.getElementById("deskripsi").value.trim(),
+    };
+    button.disabled = true;
+    if (label) label.textContent = "Menyimpan…";
+    message.className = isEdit ? "dialog-message" : "form-message";
+    message.textContent = "";
+    try {
+      if (isEdit) await ProfilePosyanduPresenter.updateProfile(profileData);
+      else await ProfilePosyanduPresenter.saveProfile(profileData);
+    } catch (error) {
+      button.disabled = false;
+      if (label) label.textContent = isEdit ? "Simpan perubahan" : "Simpan profil";
+      message.className = isEdit ? "dialog-message" : "form-message is-error";
+      message.textContent = error.message || "Profil gagal disimpan. Coba lagi.";
+    }
+  },
 };
+
 export default ProfilePosyanduPage;

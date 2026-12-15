@@ -30,12 +30,12 @@ const AnakPage = {
               <h1>Data Anak</h1>
               <p class="page-subtitle">Kelola identitas anak dan buka detail untuk menambahkan pemeriksaan berkala.</p>
             </div>
-            <a href="#/tambah-anak" class="btn-tambah"><span aria-hidden="true">+</span> Tambah Anak</a>
+            <a href="#/tambah-anak" class="btn-tambah"><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Anak</a>
           </header>
 
           <section class="anak-toolbar" aria-label="Pencarian data anak">
             <label class="anak-search">
-              <span class="search-icon" aria-hidden="true">⌕</span>
+              <span class="search-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
               <input type="search" id="searchInput" placeholder="Cari nama atau nomor identitas..." autocomplete="off" />
             </label>
             <div class="anak-result-meta" id="resultMeta" aria-live="polite">Memuat data...</div>
@@ -58,7 +58,7 @@ const AnakPage = {
     const renderList = (data, keyword = "") => {
       resultMeta.textContent = `${data.length} anak${keyword ? ` ditemukan untuk “${keyword}”` : " terdaftar"}`;
       if (!data.length) {
-        container.innerHTML = `<div class="anak-empty"><div class="empty-icon" aria-hidden="true">⌕</div><h2>${keyword ? "Data tidak ditemukan" : "Belum ada data anak"}</h2><p>${keyword ? "Coba gunakan nama atau nomor identitas yang berbeda." : "Tambahkan identitas anak pertama. Pemeriksaan dapat dicatat setelah data anak tersimpan."}</p>${keyword ? "" : '<a href="#/tambah-anak" class="btn-tambah">+ Tambah Anak</a>'}</div>`;
+        container.innerHTML = `<div class="anak-empty"><div class="empty-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></div><h2>${keyword ? "Data tidak ditemukan" : "Belum ada data anak"}</h2><p>${keyword ? "Coba gunakan nama atau nomor identitas yang berbeda." : "Tambahkan identitas anak pertama. Pemeriksaan dapat dicatat setelah data anak tersimpan."}</p>${keyword ? "" : '<a href="#/tambah-anak" class="btn-tambah"><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah Anak</a>'}</div>`;
         return;
       }
 
@@ -77,7 +77,7 @@ const AnakPage = {
             <div class="anak-identity"><h2>${safeName}</h2><p>${identity} · ${safeGender}</p></div>
             <span class="status ${normalizeStatus(anak.label)}">${safeLabel}</span>
           </div>
-          <div class="anak-card-bottom"><span><small>Pemeriksaan terakhir</small><strong>${date}</strong></span><span class="detail-link">Buka detail <b>→</b></span></div>
+          <div class="anak-card-bottom"><span><small>Pemeriksaan terakhir</small><strong>${date}</strong></span><span class="detail-link">Buka detail <b><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></b></span></div>
         </article>`;
       }).join("");
 
